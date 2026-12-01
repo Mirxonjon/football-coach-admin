@@ -31,6 +31,59 @@ export type AgeCategory = {
   updatedAt: string;
 };
 
+export type DrillMediaType = "ANIMATION" | "VIDEO" | "BOTH";
+
+// Canonical animation schema (shared with the user web app's player/editor).
+export type AnimActor = {
+  id: string;
+  kind?: "player" | "ball";
+  color?: string;
+  num?: number;
+  path: [number, number][];
+};
+export type AnimFieldItem = {
+  type: "cone" | "minigoal" | "goal" | "hurdle" | "ladder" | "line" | "text" | "mark";
+  x?: number;
+  y?: number;
+  x2?: number;
+  y2?: number;
+  color?: string;
+  text?: string;
+  size?: number;
+};
+export type DrillAnimation = {
+  field?: AnimFieldItem[];
+  actors?: AnimActor[];
+  ball?: string[];
+  steps?: number;
+  speed?: number;
+  width?: number;
+  height?: number;
+};
+
+export type Drill = {
+  id: number;
+  titleUz: string;
+  titleRu: string;
+  descriptionUz?: string | null;
+  descriptionRu?: string | null;
+  developsUz?: string | null;
+  developsRu?: string | null;
+  tipsUz?: string | null;
+  tipsRu?: string | null;
+  doseUz?: string | null;
+  doseRu?: string | null;
+  mediaType: DrillMediaType;
+  isFree?: boolean;
+  videoUrl?: string | null;
+  thumbnailUrl?: string | null;
+  animation?: DrillAnimation | null;
+  ageCategories?: AgeCategory[];
+  sortOrder?: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type TrainingCategory = {
   id: number;
   titleUz: string;
@@ -163,6 +216,7 @@ export type Book = {
   fixedDiscountPrice?: number | null;
   createdAt: string;
   updatedAt: string;
+  isActive?: boolean;
 };
 
 export type PlanFeature = {
@@ -291,4 +345,73 @@ export type AuthPayload = {
   refreshToken: string;
   expiresIn: number;
   user: User;
+};
+
+// ─── Bilim (coaching knowledge, admin-managed) ─────────────────────────────
+export type Loc = { uz: string; ru: string };
+
+export type CoachingTipRow = {
+  id: number;
+  key?: string | null;
+  category: string; // method | game | kids | physical | pro
+  sourceKey?: string | null;
+  titleUz: string;
+  titleRu: string;
+  bodyUz: string;
+  bodyRu: string;
+  cues?: Loc[] | null;
+  sortOrder: number;
+  isActive: boolean;
+};
+
+export type StageData = {
+  profile: Loc[];
+  focus: { technical: Loc[]; tactical: Loc[]; physical: Loc[]; mental: Loc[] };
+  formats: Loc[];
+  session: Loc;
+  coachDo: Loc[];
+  coachAvoid: Loc[];
+  heading: Loc;
+  sources: string[];
+};
+
+export type BilimStageRow = {
+  id: number;
+  key?: string | null;
+  ages: string;
+  titleUz: string;
+  titleRu: string;
+  goalUz: string;
+  goalRu: string;
+  data: StageData;
+  sortOrder: number;
+  isActive: boolean;
+};
+
+export type BilimPrincipleRow = {
+  id: number;
+  key?: string | null;
+  titleUz: string;
+  titleRu: string;
+  ideaUz: string;
+  ideaRu: string;
+  tips?: Loc[] | null;
+  sources?: string[] | null;
+  sortOrder: number;
+  isActive: boolean;
+};
+
+export type BilimSourceRow = {
+  id: number;
+  key: string;
+  title: string;
+  author: string;
+  sortOrder: number;
+};
+
+export type BilimAll = {
+  tips: CoachingTipRow[];
+  stages: BilimStageRow[];
+  principles: BilimPrincipleRow[];
+  sources: BilimSourceRow[];
 };

@@ -14,6 +14,7 @@ import {
   Crown,
   FileText,
   Film,
+  Activity, Lightbulb,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,6 +33,8 @@ export const navItems: NavItem[] = [
   { group: "content", label: "Yosh toifalari", href: "/age-categories", icon: Baby },
   { group: "content", label: "Mashg'ulot toifalari", href: "/training-categories", icon: Dumbbell },
   { group: "content", label: "Darslar", href: "/lessons", icon: GraduationCap },
+  { group: "content", label: "Mashqlar", href: "/drills", icon: Activity },
+  { group: "content", label: "Bilim", href: "/bilim", icon: Lightbulb },
   { group: "content", label: "Masterklass toifalari", href: "/masterclass-categories", icon: Crown },
   { group: "content", label: "Masterklasslar", href: "/masterclasses", icon: Film },
   { group: "content", label: "Kitob toifalari", href: "/book-categories", icon: Library },

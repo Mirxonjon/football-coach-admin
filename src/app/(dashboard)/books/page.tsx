@@ -7,6 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
+  Archive,
+  ArchiveRestore,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -143,6 +145,7 @@ export default function BooksPage() {
         categoryType,
         page,
         limit: pageSize,
+        includeArchived: true,
       }),
     placeholderData: (prev) => prev,
   });
@@ -289,6 +292,21 @@ export default function BooksPage() {
       qc.invalidateQueries({ queryKey: ["books"] });
       setDeleteTarget(null);
     },
+    onError: (e) => {
+      // Sotib olingan kitob o'chmaydi — backend uni avtomatik ARXIVLAYDI (409)
+      toast.error(apiErrorMessage(e));
+      qc.invalidateQueries({ queryKey: ["books"] });
+      setDeleteTarget(null);
+    },
+  });
+
+  const archiveMut = useMutation({
+    mutationFn: (p: { id: number; isActive: boolean }) =>
+      booksApi.update(p.id, { isActive: p.isActive }),
+    onSuccess: (_d, p) => {
+      toast.success(p.isActive ? "Kitob qayta yoqildi" : "Kitob arxivlandi");
+      qc.invalidateQueries({ queryKey: ["books"] });
+    },
     onError: (e) => toast.error(apiErrorMessage(e)),
   });
 
@@ -421,6 +439,7 @@ export default function BooksPage() {
                 onView={() => setViewTarget(b)}
                 onEdit={() => setEditTarget(b)}
                 onDelete={() => setDeleteTarget(b)}
+                onArchive={() => archiveMut.mutate({ id: b.id, isActive: b.isActive === false })}
                 embedStatus={embedStatus[b.id]}
                 embedBusy={!!embedBusy[b.id]}
                 onReembed={() => handleReembed(b.id)}
@@ -519,6 +538,7 @@ function BookCard({
   onView,
   onEdit,
   onDelete,
+  onArchive,
   embedStatus,
   embedBusy,
   onReembed,
@@ -529,6 +549,7 @@ function BookCard({
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onArchive?: () => void;
   embedStatus?: BookEmbedStatus | null;
   embedBusy?: boolean;
   onReembed?: () => void;
@@ -566,6 +587,11 @@ function BookCard({
             className="absolute left-2 top-2 text-[10px] uppercase"
           >
             {t(category.categoryType === "KONSPEKT" ? "Konspekt" : "Kitob")}
+          </Badge>
+        )}
+        {book.isActive === false && (
+          <Badge className="absolute right-2 top-2 bg-amber-500 text-[10px] uppercase text-white">
+            {t("Arxiv")}
           </Badge>
         )}
       </div>
@@ -671,6 +697,21 @@ function BookCard({
             >
               <Pencil className="h-4 w-4" />
             </Button>
+            {onArchive && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onArchive}
+                aria-label={book.isActive === false ? t("Qayta yoqish") : t("Arxivlash")}
+                title={book.isActive === false ? t("Qayta yoqish") : t("Arxivlash (katalogdan yashirish)")}
+              >
+                {book.isActive === false ? (
+                  <ArchiveRestore className="h-4 w-4 text-amber-600" />
+                ) : (
+                  <Archive className="h-4 w-4" />
+                )}
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"

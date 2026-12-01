@@ -121,6 +121,8 @@ const RU: Record<string, string> = {
   "Yosh toifalari": "Возрастные категории",
   "Mashg'ulot toifalari": "Категории тренировок",
   "Darslar": "Уроки",
+  "Mashqlar": "Упражнения",
+  "Bilim": "Знания",
   "Kitob toifalari": "Категории книг",
   "Kitoblar": "Книги",
   "Masterklass toifalari": "Категории мастер-классов",

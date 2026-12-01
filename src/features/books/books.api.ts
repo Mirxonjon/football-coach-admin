@@ -25,6 +25,8 @@ export type CreateBookDto = {
   discountType: DiscountType;
   discountPercent: number;
   fixedDiscountPrice?: number | null;
+  /** false = arxiv: katalogda ko'rinmaydi, egalariga ochiq qoladi */
+  isActive?: boolean;
 };
 
 export type UpdateBookDto = Partial<CreateBookDto>;
@@ -43,6 +45,7 @@ export type BookListParams = {
   sortOrder?: SortOrder;
   hasDiscount?: boolean;
   isFree?: boolean;
+  includeArchived?: boolean;
 };
 
 function cleanBookParams(params?: BookListParams) {
@@ -58,6 +61,7 @@ function cleanBookParams(params?: BookListParams) {
   if (params.sortOrder) out.sortOrder = params.sortOrder;
   if (params.hasDiscount != null) out.hasDiscount = params.hasDiscount;
   if (params.isFree != null) out.isFree = params.isFree;
+  if (params.includeArchived) out.includeArchived = true;
   return Object.keys(out).length ? out : undefined;
 }
 
