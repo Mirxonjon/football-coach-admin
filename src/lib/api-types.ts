@@ -61,8 +61,38 @@ export type DrillAnimation = {
   height?: number;
 };
 
+/** A drill drawn on the Pro Football tactics board (imported library and the user site's board). */
+export type PfAnimation = {
+  format: "pf";
+  width?: number;
+  height?: number;
+  dia?: string;
+  source?: string;
+  scene?: Record<string, unknown>;
+};
+
+/** UZ/RU text pair as PF stores it. */
+export type TextPair = { uz: string; ru: string };
+/** What a drill develops: skill keys + why, in both languages (one per drill). */
+export type DrillBenefit = [string[], string, string];
+
+export type DrillDiagram =
+  | "dribble" | "pass" | "rondo" | "smallgame" | "sprint"
+  | "warmup" | "shoot" | "gk" | "duel" | "overload";
+
 export type Drill = {
   id: number;
+  /** PF key (e.g. "e6-1"); ready plans point to drills by it */
+  sourceId?: string | null;
+  diagram?: DrillDiagram | null;
+  /** key of the source book (Bilim → manbalar) */
+  bookKey?: string | null;
+  points?: TextPair[] | null;
+  benefit?: DrillBenefit | null;
+  /** false = hidden from coaches */
+  isActive?: boolean;
+  /** age label as the PF library shows it, e.g. "U8" */
+  ageLabel?: string | null;
   titleUz: string;
   titleRu: string;
   descriptionUz?: string | null;
@@ -77,7 +107,7 @@ export type Drill = {
   isFree?: boolean;
   videoUrl?: string | null;
   thumbnailUrl?: string | null;
-  animation?: DrillAnimation | null;
+  animation?: DrillAnimation | PfAnimation | null;
   ageCategories?: AgeCategory[];
   sortOrder?: number;
   createdAt: string;
@@ -415,3 +445,67 @@ export type BilimAll = {
   principles: BilimPrincipleRow[];
   sources: BilimSourceRow[];
 };
+
+/* ---------- Murabbiy module (Pro Football): ready plans and season programmes ---------- */
+
+export type PlanPhases = { warm: string[]; main: string[]; cool: string[] };
+
+/** PF ready plan object (stored in PlanTemplate.data). */
+export type PlanTemplateData = {
+  id?: string;
+  ages?: string;
+  group?: string;
+  source?: string;
+  title: TextPair;
+  focus?: TextPair;
+  phases: PlanPhases;
+};
+
+export type SeasonUnitKind = "prep" | "comp" | "trans" | "block" | "week" | "break";
+
+export type SeasonUnit = {
+  id: string;
+  kind: SeasonUnitKind;
+  title: TextPair;
+  /** what the week or block works on */
+  focus?: TextPair;
+  /** default length in weeks */
+  weeks: number;
+  /** ready plan keys that are this exact week of the book */
+  tpl?: string[];
+};
+
+/** PF season programme object (stored in SeasonProgram.data). */
+export type SeasonProgramData = {
+  id?: string;
+  ages?: string;
+  source?: string;
+  title: TextPair;
+  summary?: TextPair;
+  /** sessions a week as the book gives it, e.g. "3 + o'yin / 3 + игра" */
+  perWeek?: string;
+  minutes?: string;
+  /** month the book's year starts in (0 = January) */
+  startMonth: number;
+  rules?: TextPair[];
+  units: SeasonUnit[];
+  blockWeeks?: number[];
+  canRepeat?: boolean;
+  months?: Record<string, unknown>[];
+  year?: { label: TextPair; v: number }[];
+};
+
+export type MurabbiyContentRow<D> = {
+  id: number;
+  key: string;
+  ages: string;
+  data: D;
+  isFree: boolean;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+export type PlanTemplateRow = MurabbiyContentRow<PlanTemplateData>;
+export type SeasonProgramRow = MurabbiyContentRow<SeasonProgramData>;
+
