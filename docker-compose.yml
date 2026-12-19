@@ -10,6 +10,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.coaching-center.uz/v1}
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://coaching-center.uz}
     image: football-coach-admin:latest
     restart: unless-stopped
     # Single PORT env var controls both the host port AND the Next.js server
@@ -24,6 +25,7 @@ services:
       # NEXT_PUBLIC_ prefix — kept here for completeness / SSR consistency).
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.coaching-center.uz/v1}
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://coaching-center.uz}
     # Container reads runtime env from `.env` (compose default, server use).
     # `.env.local` is the Next.js dev convention — symlink/copy to `.env` on
     # the server, or pass `--env-file=.env.local` to compose commands.

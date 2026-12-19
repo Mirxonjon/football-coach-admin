@@ -95,8 +95,13 @@ export function DrillAnimationEditor({
   const idRef = useRef(1000);
   const nextId = (p: string) => `${p}${idRef.current++}`;
 
-  // Emit the canonical animation whenever the diagram changes.
+  // Emit the canonical animation only after the admin edits the diagram: emitting the parsed copy on
+  // mount would replace the stored animation with this editor's reduced form (goals, lines, text lost).
+  const initialRef = useRef<{ actors: EdActor[]; field: EdField[]; steps: number } | null>(null);
+  if (initialRef.current === null) initialRef.current = { actors, field, steps: stepCount };
   useEffect(() => {
+    const init = initialRef.current!;
+    if (actors === init.actors && field === init.field && stepCount === init.steps) return;
     onChange({
       width: W,
       height: H,

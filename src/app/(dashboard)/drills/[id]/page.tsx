@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2, Plus, Trash2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,12 +31,27 @@ import {
 } from "@/features/drills/drills.api";
 import { ageCategoriesApi } from "@/features/age-categories/age-categories.api";
 import { uploadAsset } from "@/features/uploads/upload.api";
-import type { DrillAnimation, DrillMediaType } from "@/lib/api-types";
+import { bilimApi } from "@/features/bilim/bilim.api";
+import { NONE, withCurrent } from "@/components/murabbiy-content-form";
+import {
+  MAX_BENEFIT_SKILLS,
+  MAX_POINTS,
+  PF_DIAGRAMS,
+  PF_SKILLS,
+} from "@/features/drills/drills.pf";
+import type {
+  DrillAnimation,
+  DrillBenefit,
+  DrillDiagram,
+  DrillMediaType,
+  TextPair,
+} from "@/lib/api-types";
 import { apiErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useBiLang, useT } from "@/lib/i18n";
 
 const MEDIA_TYPES: DrillMediaType[] = ["ANIMATION", "VIDEO", "BOTH"];
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 const schema = z.object({
   titleUz: z.string().min(2, "Kamida 2 ta belgi"),
@@ -78,13 +93,27 @@ export default function DrillFormPage() {
     queryFn: () => ageCategoriesApi.list(),
   });
 
+  const sourcesQ = useQuery({
+    queryKey: ["bilim"],
+    queryFn: () => bilimApi.all(),
+  });
+
   const drill = drillQ.data;
+  // drawn on the user site's PF tactics board: this editor can't read that format, so it is left untouched
+  const pfAnimation =
+    !!drill?.animation && (drill.animation as { format?: string }).format === "pf";
   const ready = isNew || drillQ.isSuccess;
 
   const [ageIds, setAgeIds] = useState<number[]>([]);
   const [ageError, setAgeError] = useState(false);
-  const [animation, setAnimation] = useState<DrillAnimation | null>(null);
+  // undefined = not edited: the stored animation is left as it is
+  const [animation, setAnimation] = useState<DrillAnimation | undefined>(undefined);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [diagram, setDiagram] = useState<DrillDiagram | null>(null);
+  const [bookKey, setBookKey] = useState<string | null>(null);
+  const [points, setPoints] = useState<TextPair[]>([]);
+  const [benefit, setBenefit] = useState<DrillBenefit | null>(null);
+  const [isActive, setIsActive] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<FormValues>({
@@ -126,7 +155,13 @@ export default function DrillFormPage() {
   });
 
   useEffect(() => {
-    if (drill) setAgeIds(drill.ageCategories?.map((a) => a.id) ?? []);
+    if (!drill) return;
+    setAgeIds(drill.ageCategories?.map((a) => a.id) ?? []);
+    setDiagram(drill.diagram ?? null);
+    setBookKey(drill.bookKey ?? null);
+    setPoints(drill.points ?? []);
+    setBenefit(drill.benefit ?? null);
+    setIsActive(drill.isActive !== false);
   }, [drill]);
 
   const mediaType = form.watch("mediaType");
@@ -163,8 +198,17 @@ export default function DrillFormPage() {
       videoUrl: showVideo ? values.videoUrl || null : null,
       thumbnailUrl: values.thumbnailUrl || null,
       ageCategoryIds: ageIds,
-      animation: showAnimation ? animation : null,
+      diagram,
+      bookKey,
+      points: points
+        .map((p) => ({ uz: p.uz.trim(), ru: p.ru.trim() }))
+        .filter((p) => p.uz || p.ru),
+      benefit: benefit && benefit[0].length ? [benefit[0], benefit[1].trim(), benefit[2].trim()] : null,
+      isActive,
     };
+    // a PF board animation survives a media-type switch: it cannot be redrawn here
+    if (!showAnimation && !pfAnimation) payload.animation = null;
+    else if (!pfAnimation && animation !== undefined) payload.animation = animation;
     saveMut.mutate(payload);
   });
 
@@ -257,6 +301,10 @@ export default function DrillFormPage() {
               </Select>
             </div>
             <div className="flex items-center gap-3 pt-6">
+              <Switch id="isActive" checked={isActive} onCheckedChange={setIsActive} />
+              <Label htmlFor="isActive">{t("Faol (murabbiylarga ko'rinadi)")}</Label>
+            </div>
+            <div className="flex items-center gap-3 pt-6">
               <Switch
                 id="isFree"
                 checked={form.watch("isFree")}
@@ -303,8 +351,66 @@ export default function DrillFormPage() {
             )}
           </div>
 
+          {/* PF fields */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("Chizma turi")}</Label>
+              <Select
+                value={diagram ?? NONE}
+                onValueChange={(v) => v && setDiagram(v === NONE ? null : (v as DrillDiagram))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>—</SelectItem>
+                  {PF_DIAGRAMS.map((d) => (
+                    <SelectItem key={d.key} value={d.key}>
+                      {tr(d.uz, d.ru)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("Manba kitob")}</Label>
+              <Select
+                value={bookKey ?? NONE}
+                onValueChange={(v) => v && setBookKey(v === NONE ? null : v)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>—</SelectItem>
+                  {withCurrent(sourcesQ.data?.sources, bookKey).map((src) => (
+                    <SelectItem key={src.key} value={src.key}>
+                      {src.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           {/* Animation editor */}
-          {showAnimation && (
+          {showAnimation && pfAnimation && (
+            <div className="flex flex-col gap-2 rounded-md border border-[var(--border)] p-4">
+              <Label>{t("Animatsiya")}</Label>
+              <p className="text-sm text-[var(--muted-foreground)]">
+                {t("Bu animatsiya Pro Football formatida — saytdagi taktik doskada chizilgan. Bu yerda o'zgartirilmaydi va saqlashda tegilmaydi.")}
+              </p>
+              {SITE_URL && (
+                <Button asChild variant="outline" className="self-start">
+                  <a href={`${SITE_URL}/drills/${drillId}`} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4" />
+                    {t("Saytda ko'rish")}
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
+          {showAnimation && !pfAnimation && (
             <div className="flex flex-col gap-2">
               <Label>{t("Animatsiya")}</Label>
               <DrillAnimationEditor
@@ -369,6 +475,9 @@ export default function DrillFormPage() {
           <BiPair form={form} label={t("Rivojlantiradi")} uz="developsUz" ru="developsRu" t={t} />
           <BiPair form={form} label={t("Me'yori")} uz="doseUz" ru="doseRu" t={t} />
           <BiPair form={form} label={t("Maslahatlar")} uz="tipsUz" ru="tipsRu" t={t} textarea />
+
+          <PointsEditor points={points} onChange={setPoints} t={t} />
+          <BenefitEditor benefit={benefit} onChange={setBenefit} t={t} tr={tr} />
 
           {/* Thumbnail */}
           <div className="flex flex-col gap-1.5">
@@ -447,6 +556,125 @@ function BiPair({
           />
         </div>
         <Field rows={textarea ? 4 : undefined} {...form.register(ru)} />
+      </div>
+    </div>
+  );
+}
+
+/** Coaching points: UZ/RU lines (PF "Murabbiy uchun"). */
+function PointsEditor({
+  points,
+  onChange,
+  t,
+}: {
+  points: TextPair[];
+  onChange: (p: TextPair[]) => void;
+  t: (k: string) => string;
+}) {
+  const set = (i: number, p: TextPair) => onChange(points.map((x, j) => (j === i ? p : x)));
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <Label>
+          {t("Murabbiy uchun maslahatlar")} ({points.length}/{MAX_POINTS})
+        </Label>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={points.length >= MAX_POINTS}
+          onClick={() => onChange([...points, { uz: "", ru: "" }])}
+        >
+          <Plus className="h-4 w-4" />
+          {t("Qo'shish")}
+        </Button>
+      </div>
+      {points.map((p, i) => (
+        <div key={i} className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <Input value={p.uz} placeholder="UZ" onChange={(e) => set(i, { ...p, uz: e.target.value })} />
+          <div className="flex gap-1">
+            <Input value={p.ru} placeholder="RU" onChange={(e) => set(i, { ...p, ru: e.target.value })} />
+            <TranslateButton direction="uz-ru" source={p.uz} onTranslated={(v: string) => set(i, { ...p, ru: v })} />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("O'chirish")}
+            onClick={() => onChange(points.filter((_, j) => j !== i))}
+          >
+            <Trash2 className="h-4 w-4 text-[var(--destructive)]" />
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** "Nimani rivojlantiradi": skill chips + why (UZ/RU), one per drill. */
+function BenefitEditor({
+  benefit,
+  onChange,
+  t,
+  tr,
+}: {
+  benefit: DrillBenefit | null;
+  onChange: (b: DrillBenefit | null) => void;
+  t: (k: string) => string;
+  tr: (uz: string, ru: string) => string;
+}) {
+  if (!benefit)
+    return (
+      <div className="flex items-center justify-between">
+        <Label>{t("Nimani rivojlantiradi")}</Label>
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange([[], "", ""])}>
+          <Plus className="h-4 w-4" />
+          {t("Qo'shish")}
+        </Button>
+      </div>
+    );
+  const [keys, uz, ru] = benefit;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <Label>
+          {t("Nimani rivojlantiradi")} ({keys.length}/{MAX_BENEFIT_SKILLS})
+        </Label>
+        <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+          <Trash2 className="h-4 w-4 text-[var(--destructive)]" />
+          {t("O'chirish")}
+        </Button>
+      </div>
+      <div className="flex flex-col gap-2 rounded-md border border-[var(--border)] p-3">
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(PF_SKILLS).map(([k, [lu, lr]]) => {
+            const on = keys.includes(k);
+            return (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={on}
+                disabled={!on && keys.length >= MAX_BENEFIT_SKILLS}
+                onClick={() => onChange([on ? keys.filter((x) => x !== k) : [...keys, k], uz, ru])}
+                className={cn(
+                  "rounded-full border px-2.5 py-0.5 text-xs transition-colors disabled:opacity-40",
+                  on
+                    ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--primary)]"
+                    : "border-[var(--border)] text-[var(--muted-foreground)]",
+                )}
+              >
+                {tr(lu, lr)}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Textarea rows={2} value={uz} placeholder="UZ" onChange={(e) => onChange([keys, e.target.value, ru])} />
+          <div className="flex flex-col gap-1">
+            <Textarea rows={2} value={ru} placeholder="RU" onChange={(e) => onChange([keys, uz, e.target.value])} />
+            <TranslateButton direction="uz-ru" source={uz} onTranslated={(v: string) => onChange([keys, uz, v])} />
+          </div>
+        </div>
       </div>
     </div>
   );

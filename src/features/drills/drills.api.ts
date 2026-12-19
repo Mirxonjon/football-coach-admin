@@ -5,7 +5,15 @@ import {
   apiPatch,
   apiPost,
 } from "@/lib/api";
-import type { Drill, DrillAnimation, DrillMediaType } from "@/lib/api-types";
+import type {
+  Drill,
+  DrillAnimation,
+  DrillBenefit,
+  DrillDiagram,
+  DrillMediaType,
+  PfAnimation,
+  TextPair,
+} from "@/lib/api-types";
 
 export type CreateDrillDto = {
   titleUz: string;
@@ -22,9 +30,14 @@ export type CreateDrillDto = {
   isFree?: boolean;
   videoUrl?: string | null;
   thumbnailUrl?: string | null;
-  animation?: DrillAnimation | null;
+  animation?: DrillAnimation | PfAnimation | null;
   ageCategoryIds?: number[];
   sortOrder?: number;
+  diagram?: DrillDiagram | null;
+  bookKey?: string | null;
+  points?: TextPair[] | null;
+  benefit?: DrillBenefit | null;
+  isActive?: boolean;
 };
 
 export type UpdateDrillDto = Partial<CreateDrillDto>;
@@ -38,6 +51,9 @@ export type DrillListParams = {
   mediaType?: DrillMediaType;
   isFree?: boolean;
   ageCategoryId?: number;
+  /** admin list only: true = active, false = hidden */
+  isActive?: boolean;
+  all?: boolean;
   sortBy?: DrillSortBy;
   sortOrder?: "asc" | "desc";
 };
@@ -51,19 +67,25 @@ function cleanDrillParams(params?: DrillListParams) {
   if (params.mediaType) out.mediaType = params.mediaType;
   if (params.isFree != null) out.isFree = params.isFree;
   if (params.ageCategoryId) out.ageCategoryId = params.ageCategoryId;
+  if (params.isActive != null) out.isActive = params.isActive;
+  if (params.all) out.all = true;
   if (params.sortBy) out.sortBy = params.sortBy;
   if (params.sortOrder) out.sortOrder = params.sortOrder;
   return Object.keys(out).length ? out : undefined;
 }
 
 export const drillsApi = {
+  // admin routes: hidden drills included, full payload
   list: (params?: DrillListParams) =>
-    apiGet<Drill[]>("/drills", { params: cleanDrillParams(params) }),
+    apiGet<Drill[]>("/admin/drills", { params: cleanDrillParams({ ...params, all: true }) }),
 
   listPaginated: (params?: DrillListParams) =>
-    apiGetPaginated<Drill[]>("/drills", { params: cleanDrillParams(params) }),
+    apiGetPaginated<Drill[]>("/admin/drills", { params: cleanDrillParams(params) }),
 
-  byId: (id: number) => apiGet<Drill>(`/drills/${id}`),
+  byId: (id: number) => apiGet<Drill>(`/admin/drills/${id}`),
+
+  /** Active drills without the animation payload — for pickers (ready plans). */
+  brief: () => apiGet<Drill[]>("/drills", { params: { all: true } }),
 
   create: (body: CreateDrillDto) => apiPost<Drill>("/admin/drills", body),
 

@@ -67,6 +67,7 @@ export default function DrillsPage() {
   const [debounced, setDebounced] = useState("");
   const [mediaType, setMediaType] = useState<string>(ALL);
   const [ageFilter, setAgeFilter] = useState<string>(ALL);
+  const [status, setStatus] = useState<string>(ALL);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [deleteTarget, setDeleteTarget] = useState<Drill | null>(null);
@@ -78,7 +79,7 @@ export default function DrillsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(1);
-  }, [debounced, mediaType, ageFilter, pageSize]);
+  }, [debounced, mediaType, ageFilter, status, pageSize]);
 
   const params: DrillListParams = {
     search: debounced || undefined,
@@ -86,6 +87,7 @@ export default function DrillsPage() {
     limit: pageSize,
     mediaType: mediaType !== ALL ? (mediaType as DrillMediaType) : undefined,
     ageCategoryId: ageFilter !== ALL ? Number(ageFilter) : undefined,
+    isActive: status === ALL ? undefined : status === "active",
     sortBy: "sortOrder",
     sortOrder: "asc",
   };
@@ -109,10 +111,20 @@ export default function DrillsPage() {
     },
     onError: (e) => toast.error(apiErrorMessage(e)),
   });
+  // hiding keeps coaches' plans and favourites that point to the drill intact
+  const hideMut = useMutation({
+    mutationFn: (id: number) => drillsApi.update(id, { isActive: false }),
+    onSuccess: () => {
+      toast.success(t("Yashirildi"));
+      qc.invalidateQueries({ queryKey: ["drills"] });
+      setDeleteTarget(null);
+    },
+    onError: (e) => toast.error(apiErrorMessage(e)),
+  });
 
   const drills = drillsQ.data?.data ?? [];
   const meta = drillsQ.data?.meta;
-  const hasFilters = !!debounced || mediaType !== ALL || ageFilter !== ALL;
+  const hasFilters = !!debounced || mediaType !== ALL || ageFilter !== ALL || status !== ALL;
 
   const mediaBadge = (m: DrillMediaType) =>
     m === "VIDEO" ? "Video" : m === "BOTH" ? "Video+Anim" : "Animatsiya";
@@ -177,6 +189,16 @@ export default function DrillsPage() {
             ))}
           </SelectContent>
         </Select>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t("Barcha holatlar")}</SelectItem>
+            <SelectItem value="active">{t("Faol")}</SelectItem>
+            <SelectItem value="hidden">{t("Yashirin")}</SelectItem>
+          </SelectContent>
+        </Select>
         {hasFilters && (
           <Button
             variant="ghost"
@@ -184,6 +206,7 @@ export default function DrillsPage() {
               setSearch("");
               setMediaType(ALL);
               setAgeFilter(ALL);
+              setStatus(ALL);
             }}
           >
             {t("Tozalash")}
@@ -247,7 +270,15 @@ export default function DrillsPage() {
               drills.map((d) => (
                 <TableRow key={d.id}>
                   <TableCell className="text-[var(--muted-foreground)]">{d.id}</TableCell>
-                  <TableCell className="font-medium">{d.titleUz}</TableCell>
+                  <TableCell className="font-medium">
+                    {d.titleUz}
+                    {d.isActive === false && (
+                      <Badge variant="secondary" className="ml-2">{t("Yashirin")}</Badge>
+                    )}
+                    {d.sourceId && (
+                      <div className="text-xs font-normal text-[var(--muted-foreground)]">{d.sourceId}</div>
+                    )}
+                  </TableCell>
                   <TableCell className="hidden md:table-cell text-[var(--muted-foreground)]">
                     {d.titleRu}
                   </TableCell>
@@ -348,10 +379,22 @@ export default function DrillsPage() {
               {deleteTarget?.titleUz}
             </DialogDescription>
           </DialogHeader>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {t("Murabbiylarning rejalari va sevimlilarida bu mashq bo'lishi mumkin. O'chirish o'rniga yashirish tavsiya etiladi: mashq murabbiylarga ko'rinmaydi, lekin rejalar buzilmaydi.")}
+          </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
               {t("Bekor qilish")}
             </Button>
+            {deleteTarget?.isActive !== false && (
+              <Button
+                disabled={hideMut.isPending}
+                onClick={() => deleteTarget && hideMut.mutate(deleteTarget.id)}
+              >
+                {hideMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                {t("Yashirish")}
+              </Button>
+            )}
             <Button
               variant="destructive"
               disabled={deleteMut.isPending}
