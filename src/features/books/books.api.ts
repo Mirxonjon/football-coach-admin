@@ -68,15 +68,15 @@ function cleanBookParams(params?: BookListParams) {
 export const booksApi = {
   /** Returns just the data array — for callers that don't need pagination meta. */
   list: (params?: BookListParams) =>
-    apiGet<Book[]>("/books", { params: cleanBookParams(params) }),
+    apiGet<Book[]>("/admin/books", { params: cleanBookParams(params) }),
 
   /** Returns { data, meta } — use for paginated UIs. */
   listPaginated: (params?: BookListParams) =>
-    apiGetPaginated<Book[]>("/books", { params: cleanBookParams(params) }),
+    apiGetPaginated<Book[]>("/admin/books", { params: cleanBookParams(params) }),
 
   categories: () => apiGet<BookCategory[]>("/book-categories"),
 
-  byId: (id: number) => apiGet<Book>(`/books/${id}`),
+  byId: (id: number) => apiGet<Book>(`/admin/books/${id}`),
 
   create: (body: CreateBookDto) => apiPost<Book>("/admin/books", body),
 

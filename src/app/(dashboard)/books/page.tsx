@@ -1216,6 +1216,8 @@ function BookFormDialog({
               <p className="text-[10px] text-[var(--muted-foreground)]">
                 Asl tilda yuklang (UZ yoki RU bo&apos;lishi mumkin). AI
                 murabbiy avtomatik aniqlab, ikkala tilda javob beradi.
+                Faqat PDF: murabbiylar kitobni saytda o&apos;qiydi, yuklab
+                ololmaydi.
               </p>
             </div>
             <UploadField
