@@ -32,6 +32,7 @@ import {
   X as XIcon,
 } from "lucide-react";
 
+import { PfMark } from "@/components/pf-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1481,10 +1482,8 @@ function DesktopFrame({
       {/* Top nav */}
       <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--card)] px-8 py-3">
         <div className="flex items-center gap-2 text-sm font-semibold">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">
-            ⚽
-          </span>
-          Football Coach
+          <PfMark className="h-7 w-7 text-[#0E3324] [.dark_&]:text-white" />
+          Pro Football
         </div>
         <div className="flex items-center gap-5 text-xs text-[var(--muted-foreground)]">
           <span>Darslar</span>

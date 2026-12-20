@@ -34,7 +34,7 @@ export const useLocaleStore = create<LocaleState>()(
 const RU: Record<string, string> = {
   // ── Login ─────────────────────────────────────────────────────────────
   "Admin kirish": "Вход для администратора",
-  "Football Coach boshqaruv paneli": "Панель администратора Football Coach",
+  "Pro Football boshqaruv paneli": "Панель администратора Pro Football",
   "Email": "Email",
   "Parol": "Пароль",
   "Kirish": "Войти",
