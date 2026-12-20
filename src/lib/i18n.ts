@@ -49,8 +49,7 @@ const RU: Record<string, string> = {
   "Parol kamida 6 ta belgi": "Пароль минимум 6 символов",
   "Kirish rad etildi: admin roli kerak":
     "Доступ запрещён: требуется роль администратора",
-  "Faqat adminlar uchun. Seed ma'lumotlari:":
-    "Только для администраторов. Тестовые данные:",
+  "Faqat adminlar uchun.": "Только для администраторов.",
   "Xush kelibsiz": "Добро пожаловать",
   "Bepul": "Бесплатно",
 

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { tokenStore } from "@/lib/api";
+import { tokenStore, USER_KEY } from "@/lib/api";
 
 export type AdminUser = {
   id: number;
@@ -41,6 +41,6 @@ export const useAuth = create<AuthState>()(
         set({ user: null });
       },
     }),
-    { name: "fc_admin_user" }
+    { name: USER_KEY }
   )
 );
