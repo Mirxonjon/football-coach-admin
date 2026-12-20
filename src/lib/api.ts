@@ -8,6 +8,8 @@ export const API_URL =
 const TOKEN_KEY = "fc_admin_access_token";
 const REFRESH_KEY = "fc_admin_refresh_token";
 const EXPIRES_AT_KEY = "fc_admin_access_expires_at";
+// Persisted profile (stores/auth.store.ts): the route guards read it as "signed in".
+export const USER_KEY = "fc_admin_user";
 
 export type AuthTokens = {
   accessToken: string;
@@ -49,6 +51,8 @@ export const tokenStore = {
     window.localStorage.removeItem(TOKEN_KEY);
     window.localStorage.removeItem(REFRESH_KEY);
     window.localStorage.removeItem(EXPIRES_AT_KEY);
+    // Left behind, it bounces /login and /dashboard off each other forever.
+    window.localStorage.removeItem(USER_KEY);
   },
 };
 

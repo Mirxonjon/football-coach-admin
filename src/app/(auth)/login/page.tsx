@@ -174,7 +174,7 @@ export default function LoginPage() {
             <Input
               id="identifier"
               type="text"
-              placeholder="+998900000000"
+              placeholder="+998901234567"
               autoComplete="username"
               {...form.register("identifier")}
             />
@@ -209,10 +209,7 @@ export default function LoginPage() {
           </Button>
         </form>
         <p className="mt-6 text-center text-xs text-[var(--muted-foreground)]">
-          {t("Faqat adminlar uchun. Seed ma'lumotlari:")} <br />
-          <span className="font-mono">
-            +998900000000 yoki admin@football-coach.uz / Admin123!
-          </span>
+          {t("Faqat adminlar uchun.")}
         </p>
       </CardContent>
     </Card>
