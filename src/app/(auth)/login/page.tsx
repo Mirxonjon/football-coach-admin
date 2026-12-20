@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Shield } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import {
   Card,
@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PfMark } from "@/components/pf-mark";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -138,11 +139,9 @@ export default function LoginPage() {
   return (
     <Card className="w-full max-w-md border-[var(--border)] shadow-xl backdrop-blur-sm">
       <CardHeader className="text-center">
-        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)]">
-          <Shield className="h-6 w-6" />
-        </div>
+        <PfMark className="mx-auto mb-2 h-12 w-12 text-[#0E3324] [.dark_&]:text-white" />
         <CardTitle className="text-2xl">{t("Admin kirish")}</CardTitle>
-        <CardDescription>{t("Football Coach boshqaruv paneli")}</CardDescription>
+        <CardDescription>{t("Pro Football boshqaruv paneli")}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col items-center gap-2">

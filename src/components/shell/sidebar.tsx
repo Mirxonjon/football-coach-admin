@@ -10,9 +10,9 @@ import {
   Monitor,
   Moon,
   Sun,
-  Trophy,
   X,
 } from "lucide-react";
+import { PfMark } from "@/components/pf-mark";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/stores/auth.store";
 import { logout } from "@/features/auth/auth.api";
@@ -98,12 +98,10 @@ export function Sidebar({
                 className="group flex flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
                 aria-label="Account menu"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
-                  <Trophy className="h-5 w-5" />
-                </span>
+                <PfMark className="h-9 w-9 shrink-0 text-[#0E3324] [.dark_&]:text-white" />
                 <div className="flex min-w-0 flex-1 flex-col leading-tight">
                   <span className="truncate text-sm font-semibold">
-                    Football Coach
+                    Pro Football
                   </span>
                   <span className="truncate text-xs text-[var(--muted-foreground)]">
                     {t("Admin panel")}
