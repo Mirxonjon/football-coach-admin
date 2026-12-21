@@ -12,6 +12,8 @@ export type User = {
   lastName?: string | null;
   birthDate?: string | null;
   avatarUrl?: string | null;
+  /** set when the account is linked to Telegram (the bot's Mini App) */
+  telegramId?: string | null;
   isVerified: boolean;
   isActive: boolean;
   roleId: number;

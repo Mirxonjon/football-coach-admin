@@ -391,7 +391,13 @@ export default function UsersPage() {
                         {u.email ?? "—"}
                       </TableCell>
                       <TableCell className="text-[var(--muted-foreground)]">
-                        {u.phone}
+                        {/* accounts made by Google or Telegram sign-in carry a placeholder phone */}
+                        {/^(google|tg|unset)_/.test(u.phone) ? "—" : u.phone}
+                        {u.telegramId && (
+                          <Badge variant="secondary" className="ml-2">
+                            Telegram
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell>
                         <Badge
