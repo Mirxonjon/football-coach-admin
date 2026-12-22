@@ -331,6 +331,11 @@ export type StatsOverview = {
     totalLessonProgress: number;
     completedLessons: number;
     aiChatsTotal: number;
+    matchesTotal: number;
+    matchCoaches: number;
+    parentsLinked: number;
+    parentMessages: number;
+    ledgerCoaches: number;
   };
 };
 
