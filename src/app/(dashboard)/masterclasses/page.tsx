@@ -437,6 +437,7 @@ function MasterclassFormDialog({
     onSuccess: () => {
       toast.success(t("Yaratildi"));
       qc.invalidateQueries({ queryKey: ["masterclasses"] });
+      form.reset(); // the dialog stays mounted: the next one starts empty
       onOpenChange(false);
     },
     onError: (e) => toast.error(apiErrorMessage(e)),
