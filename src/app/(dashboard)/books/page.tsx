@@ -951,6 +951,17 @@ const bookSchema = z
       path: ["fixedDiscountPrice"],
       message: "Belgilangan narxni kiriting",
     },
+  )
+  .refine(
+    (v) =>
+      v.discountType !== "FIXED_PRICE" ||
+      typeof v.fixedDiscountPrice !== "number" ||
+      Number.isNaN(v.fixedDiscountPrice) ||
+      (v.fixedDiscountPrice > 0 && v.fixedDiscountPrice < v.basePrice),
+    {
+      path: ["fixedDiscountPrice"],
+      message: "Narx 0 dan katta va asosiy narxdan past bo'lishi kerak",
+    },
   );
 type BookFormValues = z.infer<typeof bookSchema>;
 
