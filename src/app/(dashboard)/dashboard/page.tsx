@@ -8,6 +8,9 @@ import {
   Sparkles,
   BookOpen,
   TrendingUp,
+  Trophy,
+  MessageCircle,
+  NotebookPen,
   Activity,
 } from "lucide-react";
 import {
@@ -172,7 +175,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Content stats row */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         <KpiCard
           icon={GraduationCap}
           label={t("Darslar")}
@@ -189,6 +192,27 @@ export default function DashboardPage() {
           icon={Sparkles}
           label={t("AI suhbatlari")}
           value={formatNumber(o?.engagement.aiChatsTotal ?? 0)}
+          loading={overview.isLoading}
+        />
+        <KpiCard
+          icon={Trophy}
+          label={t("O'yin kunlari")}
+          value={formatNumber(o?.engagement.matchesTotal ?? 0)}
+          hint={`${t("Foydalangan murabbiylar")}: ${formatNumber(o?.engagement.matchCoaches ?? 0)}`}
+          loading={overview.isLoading}
+        />
+        <KpiCard
+          icon={MessageCircle}
+          label={t("Ulangan ota-onalar")}
+          value={formatNumber(o?.engagement.parentsLinked ?? 0)}
+          hint={`${t("Yuborilgan xabarlar")}: ${formatNumber(o?.engagement.parentMessages ?? 0)}`}
+          loading={overview.isLoading}
+        />
+        <KpiCard
+          icon={NotebookPen}
+          label={t("To'lov daftari")}
+          value={formatNumber(o?.engagement.ledgerCoaches ?? 0)}
+          hint={t("murabbiy yuritadi")}
           loading={overview.isLoading}
         />
         <KpiCard

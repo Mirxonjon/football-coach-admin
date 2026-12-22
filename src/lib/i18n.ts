@@ -144,6 +144,12 @@ const RU: Record<string, string> = {
   "Kutilayotgan tolovlar": "Ожидаемые платежи",
   "Jami": "Всего",
   "Yakunlangan": "Завершено",
+  "O'yin kunlari": "Матчи",
+  "Foydalangan murabbiylar": "Тренеров пользуется",
+  "Ulangan ota-onalar": "Родителей подключено",
+  "Yuborilgan xabarlar": "Сообщений отправлено",
+  "To'lov daftari": "Журнал оплаты",
+  "murabbiy yuritadi": "тренеров ведут",
   "oxirgi 7 kunda": "за последние 7 дней",
 
   // ── Common actions / status ───────────────────────────────────────────
