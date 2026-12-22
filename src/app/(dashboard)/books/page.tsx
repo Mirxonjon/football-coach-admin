@@ -930,6 +930,16 @@ const bookSchema = z
     fileUrl: z.string().url("PDF fayl URL majburiy"),
     coverImageUrl: z.string().url().optional().or(z.literal("")),
     tacticHintImg: z.string().url().optional().or(z.literal("")),
+    author: z.string().max(200),
+    seriesUz: z.string().max(80),
+    seriesRu: z.string().max(80),
+    insideUz: z.string().max(3000),
+    insideRu: z.string().max(3000),
+    totalPages: z.union([z.number().int().positive(), z.nan()]),
+    fileLang: z.enum(["", "uz", "ru", "en"]),
+    altFileUrl: z.string().url().or(z.literal("")),
+    altFileLang: z.enum(["", "uz", "ru", "en"]),
+    altTotalPages: z.union([z.number().int().positive(), z.nan()]),
     basePrice: z.number().nonnegative(),
     discountType: z.enum(["NONE", "PERCENTAGE", "FIXED_PRICE"]),
     discountPercent: z.number().min(0).max(100),
@@ -962,6 +972,15 @@ const bookSchema = z
       path: ["fixedDiscountPrice"],
       message: "Narx 0 dan katta va asosiy narxdan past bo'lishi kerak",
     },
+  )
+  .refine(
+    (v) =>
+      !v.altFileUrl ||
+      (v.fileLang !== "" && v.altFileLang !== "" && v.fileLang !== v.altFileLang),
+    {
+      path: ["altFileUrl"],
+      message: "Ikkala PDF tilini tanlang, ular har xil bo'lsin",
+    },
   );
 type BookFormValues = z.infer<typeof bookSchema>;
 
@@ -992,6 +1011,16 @@ function BookFormDialog({
           fileUrl: book.fileUrl,
           coverImageUrl: book.coverImageUrl ?? "",
           tacticHintImg: book.tacticHintImg ?? "",
+          author: book.author ?? "",
+          seriesUz: book.seriesUz ?? "",
+          seriesRu: book.seriesRu ?? "",
+          insideUz: book.insideUz ?? "",
+          insideRu: book.insideRu ?? "",
+          totalPages: book.totalPages ?? NaN,
+          fileLang: book.fileLang ?? "",
+          altFileUrl: book.altFileUrl ?? "",
+          altFileLang: book.altFileLang ?? "",
+          altTotalPages: book.altTotalPages ?? NaN,
           basePrice: book.basePrice,
           discountType: book.discountType,
           discountPercent: book.discountPercent,
@@ -1006,6 +1035,16 @@ function BookFormDialog({
           fileUrl: "",
           coverImageUrl: "",
           tacticHintImg: "",
+          author: "",
+          seriesUz: "",
+          seriesRu: "",
+          insideUz: "",
+          insideRu: "",
+          totalPages: NaN,
+          fileLang: "",
+          altFileUrl: "",
+          altFileLang: "",
+          altTotalPages: NaN,
           basePrice: 0,
           discountType: "NONE",
           discountPercent: 0,
@@ -1087,6 +1126,19 @@ function BookFormDialog({
       fileUrl: values.fileUrl,
       coverImageUrl: values.coverImageUrl || null,
       tacticHintImg: values.tacticHintImg || null,
+      author: values.author.trim() || null,
+      seriesUz: values.seriesUz.trim() || null,
+      seriesRu: values.seriesRu.trim() || null,
+      insideUz: values.insideUz.trim() || null,
+      insideRu: values.insideRu.trim() || null,
+      totalPages: Number.isNaN(values.totalPages) ? null : values.totalPages,
+      fileLang: values.fileLang || null,
+      altFileUrl: values.altFileUrl || null,
+      altFileLang: values.altFileUrl ? values.altFileLang || null : null,
+      altTotalPages:
+        !values.altFileUrl || Number.isNaN(values.altTotalPages)
+          ? null
+          : values.altTotalPages,
       basePrice: Number(values.basePrice) || 0,
       discountType: values.discountType,
       discountPercent: Number(values.discountPercent) || 0,
@@ -1197,6 +1249,61 @@ function BookFormDialog({
             />
           </div>
 
+          {/* Saytdagi karta */}
+          <div className="rounded-md border border-[var(--border)] p-4">
+            <h4 className="text-sm font-semibold">Saytdagi karta</h4>
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Hammasi ixtiyoriy: bo&apos;sh qolgan maydon kartada
+              ko&apos;rinmaydi.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              <FieldInput
+                id="author"
+                label="Muallif yoki nashriyot"
+                register={form.register("author")}
+                error={form.formState.errors.author?.message}
+              />
+              <FieldInput
+                id="totalPages"
+                label="Betlar soni"
+                type="number"
+                register={form.register("totalPages", { valueAsNumber: true })}
+                error={form.formState.errors.totalPages?.message}
+              />
+              <LangSelect
+                label="Kitob tili"
+                value={watched.fileLang}
+                onChange={(v) => form.setValue("fileLang", v)}
+              />
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <FieldInput
+                id="seriesUz"
+                label="Seriya (UZ), masalan: 1-kitob, jami 4 ta"
+                register={form.register("seriesUz")}
+                error={form.formState.errors.seriesUz?.message}
+              />
+              <FieldInput
+                id="seriesRu"
+                label="Seriya (RU), masalan: Книга 1 из 4"
+                register={form.register("seriesRu")}
+                error={form.formState.errors.seriesRu?.message}
+              />
+              <FieldTextarea
+                id="insideUz"
+                label="Ichida nima bor (UZ), har qatorda bitta band"
+                register={form.register("insideUz")}
+                error={form.formState.errors.insideUz?.message}
+              />
+              <FieldTextarea
+                id="insideRu"
+                label="Ichida nima bor (RU), har qatorda bitta band"
+                register={form.register("insideRu")}
+                error={form.formState.errors.insideRu?.message}
+              />
+            </div>
+          </div>
+
           {/* Uploads */}
           <div className="grid gap-4 sm:grid-cols-3">
             <UploadField
@@ -1242,6 +1349,45 @@ function BookFormDialog({
               preview="image"
               icon={<ImagePlus className="h-4 w-4" />}
             />
+          </div>
+
+          {/* Second language */}
+          <div className="rounded-md border border-[var(--border)] p-4">
+            <h4 className="text-sm font-semibold">Ikkinchi tildagi nashri</h4>
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Shu kitobning boshqa tildagi PDF&apos;i bo&apos;lsa yuklang:
+              kartada har bir til uchun alohida o&apos;qish tugmasi chiqadi.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-3">
+              <UploadField
+                label="PDF fayl"
+                folder="books"
+                accept="application/pdf"
+                value={watched.altFileUrl}
+                onChange={(v) =>
+                  form.setValue("altFileUrl", v, { shouldValidate: true })
+                }
+                preview="file"
+                error={form.formState.errors.altFileUrl?.message}
+                icon={<FileText className="h-4 w-4" />}
+              />
+              <LangSelect
+                label="Tili"
+                value={watched.altFileLang}
+                onChange={(v) =>
+                  form.setValue("altFileLang", v, { shouldValidate: true })
+                }
+              />
+              <FieldInput
+                id="altTotalPages"
+                label="Betlar soni"
+                type="number"
+                register={form.register("altTotalPages", {
+                  valueAsNumber: true,
+                })}
+                error={form.formState.errors.altTotalPages?.message}
+              />
+            </div>
           </div>
 
           {/* Pricing */}
@@ -1383,6 +1529,38 @@ function FieldInput({
       <FieldLabelRow htmlFor={id} label={label} translate={translate} />
       <Input id={id} type={type} disabled={disabled} {...register} />
       {error && <p className="text-xs text-[var(--destructive)]">{error}</p>}
+    </div>
+  );
+}
+
+type FileLang = "" | "uz" | "ru" | "en";
+
+function LangSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: FileLang;
+  onChange: (v: FileLang) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label>{label}</Label>
+      <Select
+        value={value || "none"}
+        onValueChange={(v) => onChange(v === "none" ? "" : (v as FileLang))}
+      >
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">Ko&apos;rsatilmagan</SelectItem>
+          <SelectItem value="uz">O&apos;zbekcha</SelectItem>
+          <SelectItem value="ru">Ruscha</SelectItem>
+          <SelectItem value="en">Inglizcha</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   );
 }
