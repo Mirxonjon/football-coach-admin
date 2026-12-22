@@ -242,6 +242,19 @@ export type Book = {
   fileUrl: string;
   coverImageUrl?: string | null;
   tacticHintImg?: string | null;
+  author?: string | null;
+  seriesUz?: string | null;
+  seriesRu?: string | null;
+  /** "Ichida nima bor": har qatorda bitta band */
+  insideUz?: string | null;
+  insideRu?: string | null;
+  totalPages?: number | null;
+  /** PDF'ning o'z tili */
+  fileLang?: "uz" | "ru" | "en" | null;
+  /** Shu kitobning ikkinchi tildagi nashri (bitta kartada) */
+  altFileUrl?: string | null;
+  altFileLang?: "uz" | "ru" | "en" | null;
+  altTotalPages?: number | null;
   basePrice: number;
   discountType: DiscountType;
   discountPercent: number;
