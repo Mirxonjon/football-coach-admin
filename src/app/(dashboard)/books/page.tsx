@@ -1074,6 +1074,7 @@ function BookFormDialog({
   const createMut = useMutation({
     mutationFn: (body: CreateBookDto) => booksApi.create(body),
     onSuccess: () => {
+      form.reset(); // the dialog stays mounted: the next book starts empty
       toast.success(
         "Saqlandi. Embedding qilish uchun '♻ Re-embed' tugmasini bosing."
       );
