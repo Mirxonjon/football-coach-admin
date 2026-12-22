@@ -58,6 +58,7 @@ import {
   UploadFolder,
   UploadedObject,
   deleteObjectByKey,
+  objectUsage,
   presignUpload,
   uploadToR2,
 } from "@/features/uploads/uploads.api";
@@ -451,6 +452,20 @@ export default function UploadsPage() {
     onError: (e) => toast.error(apiErrorMessage(e)),
   });
 
+  /** Asks first, and warns when a book, lesson etc. still uses the file. */
+  const deleteFile = async (key: string, after?: () => void) => {
+    try {
+      const { used } = await objectUsage(key);
+      const list = used.map((u) => `• ${u.where}: ${u.title}`).join("\n");
+      const text = used.length
+        ? `DIQQAT! Bu fayl ishlatilmoqda:\n${list}\n\nO'chirilsa, u yerlarda ochilmay qoladi. Baribir o'chirilsinmi?`
+        : "Fayl butunlay o'chirilsinmi? Bu amalni bekor qilib bo'lmaydi.";
+      if (window.confirm(text)) deleteMutation.mutate(key, { onSuccess: after });
+    } catch (e) {
+      toast.error(apiErrorMessage(e));
+    }
+  };
+
   const retry = useCallback(
     (id: string) => {
       const it = items.find((i) => i.id === id);
@@ -602,10 +617,9 @@ export default function UploadsPage() {
                     item={it}
                     onRetry={() => retry(it.id)}
                     onDelete={() => {
-                      if (it.result?.key) {
-                        deleteMutation.mutate(it.result.key);
-                      }
-                      setItems((prev) => prev.filter((x) => x.id !== it.id));
+                      const drop = () => setItems((prev) => prev.filter((x) => x.id !== it.id));
+                      if (it.result?.key) void deleteFile(it.result.key, drop);
+                      else drop();
                     }}
                   />
                 ))}
@@ -616,7 +630,7 @@ export default function UploadsPage() {
       ) : (
         <SessionHistoryTab
           entries={session}
-          onDelete={(key) => deleteMutation.mutate(key)}
+          onDelete={(key) => void deleteFile(key)}
           onClearAll={() => {
             persistSession([]);
             toast.success("Session tarixi tozalandi (R2 dagi fayllar saqlanadi)");

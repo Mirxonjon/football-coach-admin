@@ -154,6 +154,8 @@ function LocField({
   );
 }
 
+const confirmDelete = () => window.confirm("O'chirilsinmi? Bu amalni bekor qilib bo'lmaydi.");
+
 function SourcesPicker({
   all,
   value,
@@ -498,7 +500,7 @@ export default function BilimAdminPage() {
                           <Button variant="ghost" size="icon" onClick={() => openTip(row)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => delTip.mutate(row.id)}>
+                          <Button variant="ghost" size="icon" onClick={() => confirmDelete() && delTip.mutate(row.id)}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -534,7 +536,7 @@ export default function BilimAdminPage() {
                         <Button variant="ghost" size="icon" onClick={() => openStage(row)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => delStage.mutate(row.id)}>
+                        <Button variant="ghost" size="icon" onClick={() => confirmDelete() && delStage.mutate(row.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
@@ -571,7 +573,7 @@ export default function BilimAdminPage() {
                         <Button variant="ghost" size="icon" onClick={() => openPr(row)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => delPr.mutate(row.id)}>
+                        <Button variant="ghost" size="icon" onClick={() => confirmDelete() && delPr.mutate(row.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
@@ -604,7 +606,7 @@ export default function BilimAdminPage() {
                         <Button variant="ghost" size="icon" onClick={() => openSrc(row)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => delSrc.mutate(row.id)}>
+                        <Button variant="ghost" size="icon" onClick={() => confirmDelete() && delSrc.mutate(row.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>

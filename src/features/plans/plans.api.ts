@@ -20,7 +20,7 @@ export type PlanPayload = {
 };
 
 export const plansApi = {
-  list: () => apiGet<SubscriptionPlan[]>("/plans"),
+  list: () => apiGet<SubscriptionPlan[]>("/admin/plans"),
   create: (body: PlanPayload) => apiPost<SubscriptionPlan>("/admin/plans", body),
   update: (id: number, body: Partial<PlanPayload>) =>
     apiPatch<SubscriptionPlan>(`/admin/plans/${id}`, body),

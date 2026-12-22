@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { DrillAnimation } from "@/lib/api-types";
+import type { AnimFieldItem, DrillAnimation } from "@/lib/api-types";
 
 const W = 200;
 const H = 110;
@@ -34,7 +34,10 @@ type EdField = {
   type: "cone" | "minigoal" | "hurdle" | "ladder";
   x: number;
   y: number;
+  /** as it was stored, so its color, size etc. are not lost */
+  src?: AnimFieldItem;
 };
+const EDITABLE = ["cone", "minigoal", "hurdle", "ladder"];
 type DragTarget = { kind: "actor" | "field"; id: string } | null;
 
 const clamp = (v: number, min: number, max: number) =>
@@ -60,14 +63,17 @@ function parseInitial(value?: DrillAnimation | null) {
     };
   });
   const field: EdField[] = (value?.field ?? [])
-    .filter((f) => ["cone", "minigoal", "hurdle", "ladder"].includes(f.type))
+    .filter((f) => EDITABLE.includes(f.type))
     .map((f, i) => ({
       id: `f${i}`,
       type: f.type as EdField["type"],
       x: f.x ?? W / 2,
       y: f.y ?? H / 2,
+      src: f,
     }));
-  return { actors, field, steps };
+  // goals, lines, text and marks: shown and kept, but not editable here
+  const fixed = (value?.field ?? []).filter((f) => !EDITABLE.includes(f.type));
+  return { actors, field, fixed, steps };
 }
 
 const TOOLBTN =
@@ -84,6 +90,7 @@ export function DrillAnimationEditor({
 }) {
   const [actors, setActors] = useState<EdActor[]>(() => parseInitial(value).actors);
   const [field, setField] = useState<EdField[]>(() => parseInitial(value).field);
+  const [fixed, setFixed] = useState<AnimFieldItem[]>(() => parseInitial(value).fixed);
   const [stepCount, setStepCount] = useState(() => parseInitial(value).steps);
   const [step, setStep] = useState(0);
   const [tool, setTool] = useState<Tool>("move");
@@ -97,17 +104,18 @@ export function DrillAnimationEditor({
 
   // Emit the canonical animation only after the admin edits the diagram: emitting the parsed copy on
   // mount would replace the stored animation with this editor's reduced form (goals, lines, text lost).
-  const initialRef = useRef<{ actors: EdActor[]; field: EdField[]; steps: number } | null>(null);
-  if (initialRef.current === null) initialRef.current = { actors, field, steps: stepCount };
+  const initialRef = useRef<{ actors: EdActor[]; field: EdField[]; fixed: AnimFieldItem[]; steps: number } | null>(null);
+  if (initialRef.current === null) initialRef.current = { actors, field, fixed, steps: stepCount };
   useEffect(() => {
     const init = initialRef.current!;
-    if (actors === init.actors && field === init.field && stepCount === init.steps) return;
+    if (actors === init.actors && field === init.field && fixed === init.fixed && stepCount === init.steps) return;
     onChange({
+      ...value,
       width: W,
       height: H,
       steps: stepCount,
-      speed: 0.8,
-      field: field.map((f) => ({ type: f.type, x: f.x, y: f.y })),
+      speed: value?.speed ?? 0.8,
+      field: [...fixed, ...field.map((f) => ({ ...f.src, type: f.type, x: f.x, y: f.y }))],
       actors: actors.map((a) => ({
         id: a.id,
         kind: a.kind,
@@ -118,7 +126,7 @@ export function DrillAnimationEditor({
       ball: actors.filter((a) => a.kind === "ball").map((a) => a.id),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actors, field, stepCount]);
+  }, [actors, field, fixed, stepCount]);
 
   useEffect(() => {
     if (!playing || stepCount <= 1) return;
@@ -244,6 +252,7 @@ export function DrillAnimationEditor({
   const clearAll = () => {
     setActors([]);
     setField([]);
+    setFixed([]);
     setStepCount(1);
     setStep(0);
     setPlaying(false);
@@ -339,6 +348,25 @@ export function DrillAnimationEditor({
             <rect x="1" y={boxY} width={W * 0.11} height={boxH} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={0.6} />
             <rect x={W - 1 - W * 0.11} y={boxY} width={W * 0.11} height={boxH} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={0.6} />
           </g>
+
+          {fixed.map((f, i) => {
+            const c = f.color ?? "#fff";
+            const x = f.x ?? 0;
+            const y = f.y ?? 0;
+            return (
+              <g key={`x${i}`} style={{ pointerEvents: "none" }}>
+                {f.x2 != null && f.y2 != null ? (
+                  <line x1={x} y1={y} x2={f.x2} y2={f.y2} stroke={c} strokeWidth={0.8} />
+                ) : f.type === "text" ? (
+                  <text x={x} y={y} fontSize={f.size ?? 5} fill={c} textAnchor="middle">{f.text}</text>
+                ) : f.type === "goal" ? (
+                  <rect x={x - 2} y={y - 8} width={4} height={16} fill="none" stroke={c} strokeWidth={0.8} />
+                ) : (
+                  <circle cx={x} cy={y} r={1.5} fill={c} />
+                )}
+              </g>
+            );
+          })}
 
           {field.map((f) => (
             <g key={f.id} onPointerDown={(e) => startDrag(e, { kind: "field", id: f.id })} style={{ cursor: "grab" }}>

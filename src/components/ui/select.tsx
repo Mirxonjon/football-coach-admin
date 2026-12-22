@@ -4,7 +4,11 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const Select = SelectPrimitive.Root;
+export function Select({ onValueChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  // Radix reports "" when the value is set before its options are drawn (an edit form that has just loaded).
+  // No option can be "", so that is never a choice of the user and must not overwrite the loaded value.
+  return <SelectPrimitive.Root {...props} onValueChange={(v) => { if (v !== "") onValueChange?.(v); }} />;
+}
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 

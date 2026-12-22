@@ -232,7 +232,7 @@ export default function AnalyticsPage() {
               <Wallet className="h-4 w-4 text-[var(--primary)]" />
               {t("Daromad trendi")}
             </CardTitle>
-            <RevenueBadges points={revenueQ.data} />
+            <RevenueBadges points={revenueQ.data} from={from} to={to} />
           </div>
         </CardHeader>
         <CardContent>
@@ -561,20 +561,17 @@ export default function AnalyticsPage() {
 // Revenue totals
 // ----------------------------------------------------------------------------
 
-function RevenueBadges({ points }: { points?: RevenuePoint[] }) {
+function RevenueBadges({ points, from, to }: { points?: RevenuePoint[]; from: string; to: string }) {
   const { t } = useT();
   const stats = useMemo(() => {
     if (!points || points.length === 0)
       return { total: 0, avg: 0, count: 0, days: 0 };
     const total = points.reduce((acc, p) => acc + p.total, 0);
     const count = points.reduce((acc, p) => acc + p.count, 0);
-    return {
-      total,
-      avg: total / points.length,
-      count,
-      days: points.length,
-    };
-  }, [points]);
+    // every day of the range counts, also the ones without a sale
+    const days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1 || points.length);
+    return { total, avg: total / days, count, days };
+  }, [points, from, to]);
   if (!points) return null;
 
   return (

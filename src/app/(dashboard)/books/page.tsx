@@ -477,6 +477,7 @@ export default function BooksPage() {
       />
 
       <BookFormDialog
+        key={`new-${createOpen}`}
         open={createOpen}
         onOpenChange={setCreateOpen}
         mode="create"

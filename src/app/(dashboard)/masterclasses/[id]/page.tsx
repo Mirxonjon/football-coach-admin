@@ -175,18 +175,8 @@ export default function MasterclassDetailPage() {
   });
 
   const reorderMut = useMutation({
-    mutationFn: async ({
-      a,
-      b,
-    }: {
-      a: MasterclassBlock;
-      b: MasterclassBlock;
-    }) => {
-      await Promise.all([
-        masterclassesApi.updateBlock(a.id, { sequenceOrder: b.sequenceOrder }),
-        masterclassesApi.updateBlock(b.id, { sequenceOrder: a.sequenceOrder }),
-      ]);
-    },
+    mutationFn: ({ ids }: { a: MasterclassBlock; b: MasterclassBlock; ids: number[] }) =>
+      masterclassesApi.reorderBlocks(masterclassId, ids),
     onMutate: async ({ a, b }) => {
       await qc.cancelQueries({ queryKey: ["masterclass", masterclassId] });
       const previous = qc.getQueryData<MasterclassDetail>([
@@ -224,7 +214,9 @@ export default function MasterclassDetailPage() {
     const target = sortedBlocks[index];
     const swap = sortedBlocks[index + dir];
     if (!target || !swap) return;
-    reorderMut.mutate({ a: target, b: swap });
+    const ids = sortedBlocks.map((x) => x.id);
+    [ids[index], ids[index + dir]] = [ids[index + dir], ids[index]];
+    reorderMut.mutate({ a: target, b: swap, ids });
   };
 
   if (!Number.isFinite(masterclassId)) {

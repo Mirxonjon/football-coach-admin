@@ -83,7 +83,7 @@ export const lessonsApi = {
   byId: (id: number) => apiGet<LessonDetail>(`/lessons/${id}`),
 
   trainingCategories: () =>
-    apiGet<TrainingCategory[]>("/training-categories"),
+    apiGet<TrainingCategory[]>("/training-categories", { params: { all: true } }),
 
   create: (body: CreateLessonDto) =>
     apiPost<TrainingLesson>("/admin/lessons", body),
@@ -98,6 +98,10 @@ export const lessonsApi = {
 
   updateBlock: (blockId: number, body: UpdateBlockDto) =>
     apiPatch<LessonBlock>(`/admin/blocks/${blockId}`, body),
+
+  /** All block ids in the new order: saved as a whole or not at all. */
+  reorderBlocks: (lessonId: number, ids: number[]) =>
+    apiPatch<{ ids: number[] }>(`/admin/lessons/${lessonId}/blocks/order`, { ids }),
 
   removeBlock: (blockId: number) =>
     apiDelete<void>(`/admin/blocks/${blockId}`),

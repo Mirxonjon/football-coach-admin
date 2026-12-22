@@ -194,18 +194,8 @@ export default function LessonDetailPage() {
 
   // Reorder via swapping sequenceOrder — optimistic update for snappy UX.
   const reorderMut = useMutation({
-    mutationFn: async ({
-      a,
-      b,
-    }: {
-      a: LessonBlock;
-      b: LessonBlock;
-    }) => {
-      await Promise.all([
-        lessonsApi.updateBlock(a.id, { sequenceOrder: b.sequenceOrder }),
-        lessonsApi.updateBlock(b.id, { sequenceOrder: a.sequenceOrder }),
-      ]);
-    },
+    mutationFn: ({ ids }: { a: LessonBlock; b: LessonBlock; ids: number[] }) =>
+      lessonsApi.reorderBlocks(lessonId, ids),
     onMutate: async ({ a, b }) => {
       await qc.cancelQueries({ queryKey: ["lesson", lessonId] });
       const previous = qc.getQueryData<LessonDetail>(["lesson", lessonId]);
@@ -233,7 +223,9 @@ export default function LessonDetailPage() {
     const target = sortedBlocks[index];
     const swap = sortedBlocks[index + dir];
     if (!target || !swap) return;
-    reorderMut.mutate({ a: target, b: swap });
+    const ids = sortedBlocks.map((x) => x.id);
+    [ids[index], ids[index + dir]] = [ids[index + dir], ids[index]];
+    reorderMut.mutate({ a: target, b: swap, ids });
   };
 
   // ---------- render ----------

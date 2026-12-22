@@ -90,7 +90,7 @@ export const masterclassesApi = {
   },
 
   categories: () =>
-    apiGet<MasterclassCategory[]>("/masterclass-categories"),
+    apiGet<MasterclassCategory[]>("/masterclass-categories", { params: { all: true } }),
 
   create: (body: CreateMasterclassDto) =>
     apiPost<Masterclass>("/admin/masterclasses", body),
@@ -108,6 +108,10 @@ export const masterclassesApi = {
 
   updateBlock: (blockId: number, body: UpdateMasterclassBlockDto) =>
     apiPatch<MasterclassBlock>(`/admin/masterclass-blocks/${blockId}`, body),
+
+  /** All block ids in the new order: saved as a whole or not at all. */
+  reorderBlocks: (masterclassId: number, ids: number[]) =>
+    apiPatch<{ ids: number[] }>(`/admin/masterclasses/${masterclassId}/blocks/order`, { ids }),
 
   removeBlock: (blockId: number) =>
     apiDelete<void>(`/admin/masterclass-blocks/${blockId}`),

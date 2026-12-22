@@ -6,7 +6,7 @@ export type AgeCategoryBody = {
   titleRu: string;
   minAge: number;
   maxAge: number;
-  iconUrl?: string;
+  iconUrl?: string | null;
 };
 
 export type AgeCategoryUpdateBody = Partial<AgeCategoryBody>;

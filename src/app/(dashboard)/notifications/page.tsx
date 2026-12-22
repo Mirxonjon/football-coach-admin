@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -111,12 +111,6 @@ export default function NotificationsPage() {
     queryKey: ["stats", "notifications-summary"],
     queryFn: statsApi.notificationsSummary,
   });
-
-  const usersQuery = useQuery({
-    queryKey: ["users", "picker", { limit: 100 }],
-    queryFn: () => usersApi.list({ limit: 100, page: 1 }),
-  });
-  const users = usersQuery.data?.data ?? [];
 
   const form = useForm<ComposerValues, unknown, ComposerOutput>({
     resolver: zodResolver(composerSchema),
@@ -232,8 +226,6 @@ export default function NotificationsPage() {
             <TabsPrimitive.Content value="user" className="flex flex-col gap-2">
               <Label>Qabul qiluvchi</Label>
               <UserPicker
-                users={users}
-                loading={usersQuery.isLoading}
                 value={selectedUser}
                 onChange={setSelectedUser}
               />
@@ -249,8 +241,6 @@ export default function NotificationsPage() {
                 )}
               </Label>
               <UserMultiPicker
-                users={users}
-                loading={usersQuery.isLoading}
                 selected={selectedMany}
                 onChange={setSelectedMany}
               />
@@ -273,7 +263,10 @@ export default function NotificationsPage() {
             </TabsPrimitive.Content>
 
             <form
-              onSubmit={handleSubmit((v) => send.mutate(v))}
+              onSubmit={handleSubmit((v) => {
+                if (tab === "broadcast" && !window.confirm(`"${v.titleUz}" xabari BARCHA faol foydalanuvchilarga yuborilsinmi? Yuborilgan xabarni qaytarib bo'lmaydi.`)) return;
+                send.mutate(v);
+              })}
               className="flex flex-col gap-4"
             >
               <div className="grid gap-4 sm:grid-cols-2">
@@ -613,35 +606,30 @@ function TabTrigger({
 
 // --- user picker (single) -------------------------------------------------
 
-function useFilteredUsers(users: User[], q: string): User[] {
-  return useMemo(() => {
-    const norm = q.trim().toLowerCase();
-    if (!norm) return users;
-    return users.filter((u) => {
-      const name = userDisplayName(u).toLowerCase();
-      return (
-        name.includes(norm) ||
-        (u.phone ?? "").toLowerCase().includes(norm) ||
-        (u.email ?? "").toLowerCase().includes(norm)
-      );
-    });
-  }, [users, q]);
+/** The server searches all users; without a search it gives the 100 newest. */
+function useUserSearch(text: string): { users: User[]; loading: boolean } {
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(text.trim()), 300);
+    return () => clearTimeout(id);
+  }, [text]);
+  const q = useQuery({
+    queryKey: ["users", "picker", search],
+    queryFn: () => usersApi.list({ limit: 100, page: 1, search }),
+  });
+  return { users: q.data?.data ?? [], loading: q.isLoading };
 }
 
 function UserPicker({
-  users,
-  loading,
   value,
   onChange,
 }: {
-  users: User[];
-  loading: boolean;
   value: User | null;
   onChange: (u: User | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const filtered = useFilteredUsers(users, query);
+  const { users: filtered, loading } = useUserSearch(query);
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -743,18 +731,14 @@ function UserPicker({
 // --- user multi-picker ---------------------------------------------------
 
 function UserMultiPicker({
-  users,
-  loading,
   selected,
   onChange,
 }: {
-  users: User[];
-  loading: boolean;
   selected: User[];
   onChange: (users: User[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  const filtered = useFilteredUsers(users, query);
+  const { users: filtered, loading } = useUserSearch(query);
   const selectedIds = useMemo(
     () => new Set(selected.map((u) => u.id)),
     [selected]

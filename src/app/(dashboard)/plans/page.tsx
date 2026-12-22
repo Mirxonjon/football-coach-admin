@@ -660,7 +660,7 @@ function PlanFormDialog({
               <Input
                 type="number"
                 min={0}
-                step={1000}
+                step="any"
                 placeholder="100000"
                 {...register("basePrice")}
               />
@@ -710,7 +710,7 @@ function PlanFormDialog({
                 <Input
                   type="number"
                   min={0}
-                  step={1000}
+                  step="any"
                   placeholder="79000"
                   {...register("fixedDiscountPrice")}
                 />

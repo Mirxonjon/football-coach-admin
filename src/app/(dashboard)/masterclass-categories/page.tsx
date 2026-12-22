@@ -62,8 +62,9 @@ const schema = z.object({
   imageUrl: z
     .string()
     .trim()
+    .nullable()
     .optional()
-    .transform((v) => (v === "" ? undefined : v)),
+    .transform((v) => v || null),
 });
 type FormValues = z.input<typeof schema>;
 

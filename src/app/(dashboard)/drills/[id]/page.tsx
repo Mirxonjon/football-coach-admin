@@ -195,7 +195,8 @@ export default function DrillFormPage() {
       tipsRu: values.tipsRu || null,
       doseUz: values.doseUz || null,
       doseRu: values.doseRu || null,
-      videoUrl: showVideo ? values.videoUrl || null : null,
+      // hidden by the media type, not deleted: it is back when the type is switched back
+      videoUrl: values.videoUrl || null,
       thumbnailUrl: values.thumbnailUrl || null,
       ageCategoryIds: ageIds,
       diagram,
@@ -207,8 +208,7 @@ export default function DrillFormPage() {
       isActive,
     };
     // a PF board animation survives a media-type switch: it cannot be redrawn here
-    if (!showAnimation && !pfAnimation) payload.animation = null;
-    else if (!pfAnimation && animation !== undefined) payload.animation = animation;
+    if (!pfAnimation && animation !== undefined) payload.animation = animation;
     saveMut.mutate(payload);
   });
 
@@ -415,7 +415,7 @@ export default function DrillFormPage() {
               <Label>{t("Animatsiya")}</Label>
               <DrillAnimationEditor
                 key={isNew ? "new" : `d${drillId}`}
-                value={isNew ? null : (drill?.animation ?? null)}
+                value={animation ?? (isNew ? null : (drill?.animation ?? null))}
                 onChange={setAnimation}
                 t={tr}
               />

@@ -45,8 +45,9 @@ const schema = z
     iconUrl: z
       .string()
       .trim()
+      .nullable()
       .optional()
-      .transform((v) => (v === "" ? undefined : v)),
+      .transform((v) => v || null),
   })
   .refine((v) => v.maxAge >= v.minAge, {
     message: "Maksimal yosh minimal yoshdan katta bo'lishi kerak",

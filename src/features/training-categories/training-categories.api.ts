@@ -13,7 +13,7 @@ export type TrainingCategoryBody = {
   descriptionUz: string;
   descriptionRu: string;
   ageCategoriesId: number;
-  imageUrl?: string;
+  imageUrl?: string | null;
 };
 
 export type TrainingCategoryUpdateBody = Partial<TrainingCategoryBody>;
@@ -40,7 +40,7 @@ export type TrainingCategoryListParams = {
 function cleanParams(params?: TrainingCategoryListParams) {
   if (!params) return undefined;
   const out: Record<string, string | number | boolean> = {};
-  if (params.ageCategoriesId) out.ageCategoriesId = params.ageCategoriesId;
+  if (params.ageCategoriesId) out.ageCategoryId = params.ageCategoriesId;
   if (params.page) out.page = params.page;
   if (params.limit) out.limit = params.limit;
   if (params.all) out.all = true;

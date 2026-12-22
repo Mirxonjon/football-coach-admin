@@ -1,4 +1,4 @@
-import { api, apiDelete, apiPost, unwrap } from "@/lib/api";
+import { api, apiDelete, apiGet, apiPost, unwrap } from "@/lib/api";
 
 export type UploadFolder =
   | "videos"
@@ -65,6 +65,11 @@ export function presignUpload(body: {
   expiresInSec?: number;
 }) {
   return apiPost<PresignedUpload>("/admin/uploads/presign", body);
+}
+
+/** Records that show or open this file. */
+export function objectUsage(key: string) {
+  return apiGet<{ used: { where: string; title: string }[] }>("/admin/uploads/usage", { params: { key } });
 }
 
 export function deleteObjectByKey(key: string) {
