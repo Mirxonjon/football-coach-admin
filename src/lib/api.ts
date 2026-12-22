@@ -83,6 +83,12 @@ function flushQueue(token: string | null) {
   cbs.forEach((cb) => cb(token));
 }
 
+/** The server itself ended the session; a network error or a server that is down is not that. */
+function sessionOver(e: unknown): boolean {
+  const status = axios.isAxiosError(e) ? e.response?.status : undefined;
+  return status === 400 || status === 401 || status === 403;
+}
+
 async function doRefresh(): Promise<string | null> {
   const rt = tokenStore.refresh;
   if (!rt) return null;
@@ -103,7 +109,8 @@ async function doRefresh(): Promise<string | null> {
       expiresIn: payload.expiresIn,
     });
     return payload.accessToken;
-  } catch {
+  } catch (e) {
+    if (!sessionOver(e)) throw e; // still signed in: the page and an unsaved form stay
     // Invalid / expired / revoked refresh token → wipe and force re-login.
     tokenStore.clear();
     return null;
@@ -191,9 +198,8 @@ api.interceptors.response.use(
       };
       return api(original);
     } catch (e) {
+      // The refresh did not get an answer: this request fails, the session stays.
       flushQueue(null);
-      tokenStore.clear();
-      redirectToLogin();
       return Promise.reject(e);
     } finally {
       isRefreshing = false;
@@ -224,8 +230,8 @@ export async function refreshTokens(): Promise<AuthTokens | null> {
     };
     tokenStore.save(tokens);
     return tokens;
-  } catch {
-    tokenStore.clear();
+  } catch (e) {
+    if (sessionOver(e)) tokenStore.clear();
     return null;
   }
 }
