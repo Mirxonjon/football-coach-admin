@@ -14,6 +14,7 @@ import {
   Crown,
   FileText,
   Film,
+  History,
   Activity, Lightbulb, ClipboardList, CalendarRange,
   type LucideIcon,
 } from "lucide-react";
@@ -48,6 +49,7 @@ export const navItems: NavItem[] = [
   { group: "ops", label: "Xabarnomalar", href: "/notifications", icon: BellRing },
   { group: "ops", label: "Huquqiy hujjatlar", href: "/legal", icon: FileText },
   { group: "ops", label: "Yuklash (R2)", href: "/uploads", icon: UploadCloud },
+  { group: "ops", label: "Amallar jurnali", href: "/audit", icon: History },
 ];
 
 export const groupLabels: Record<NavItem["group"], string> = {

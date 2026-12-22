@@ -32,6 +32,23 @@ export const useLocaleStore = create<LocaleState>()(
  * back to UZ.
  */
 const RU: Record<string, string> = {
+  // ── Amallar jurnali ───────────────────────────────────────────────────
+  "Amallar jurnali": "Журнал действий",
+  "Adminlar panelda nimani o'zgartirgani. Kiritilgan qiymatlar saqlanmaydi, faqat maydon nomlari.": "Что администраторы изменили в панели. Введённые значения не сохраняются, только названия полей.",
+  "Yuklab bo'lmadi": "Не удалось загрузить",
+  "Hozircha yozuv yo'q": "Записей пока нет",
+  "Admin biror narsani o'zgartirsa, shu yerda ko'rinadi.": "Когда администратор что-то изменит, это появится здесь.",
+  "Vaqt": "Время",
+  "Admin": "Админ",
+  "Amal": "Действие",
+  "Bo'lim": "Раздел",
+  "Yozuv": "Запись",
+  "Maydonlar": "Поля",
+  "Yubordi": "Отправил(а)",
+  "O'chirdi": "Удалил(а)",
+  "Qo'shdi": "Добавил(а)",
+  "O'zgartirdi": "Изменил(а)",
+
   // ── Login ─────────────────────────────────────────────────────────────
   "Admin kirish": "Вход для администратора",
   "Pro Football boshqaruv paneli": "Панель администратора Pro Football",

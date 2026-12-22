@@ -152,7 +152,7 @@ export default function LegalDocumentsPage() {
       invalidate();
     },
     onError: (e) => {
-      if (apiErrorStatus(e) === 409) {
+      if (apiErrorStatus(e) === 409 && deleting?.isActive) {
         toast.error(
           t(
             "Faol hujjatni o'chirib bo'lmaydi. Avval uni faolsizlantiring."

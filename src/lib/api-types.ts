@@ -529,3 +529,20 @@ export type MurabbiyContentRow<D> = {
 export type PlanTemplateRow = MurabbiyContentRow<PlanTemplateData>;
 export type SeasonProgramRow = MurabbiyContentRow<SeasonProgramData>;
 
+
+/** One change made by an admin: the names of the sent fields, never their values. */
+export type AuditLogRow = {
+  id: number;
+  method: string;
+  route: string;
+  target: string | null;
+  fields: string[];
+  createdAt: string;
+  user: {
+    id: number;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    phone: string;
+  } | null;
+};
