@@ -356,6 +356,7 @@ export default function UploadsPage() {
 
   // Load session from localStorage on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- known only in the browser, after the first render
     setSession(loadSession());
   }, []);
 

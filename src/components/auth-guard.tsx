@@ -12,6 +12,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Wait for zustand hydrate from localStorage before making a decision.
     const unsub = useAuth.persist.onFinishHydration(() => setReady(true));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- known only in the browser, after the first render
     if (useAuth.persist.hasHydrated()) setReady(true);
     return unsub;
   }, []);

@@ -120,6 +120,8 @@ async function doRefresh(): Promise<string | null> {
 function redirectToLogin() {
   if (typeof window === "undefined") return;
   if (window.location.pathname === "/login") return;
+  // A full reload on purpose: it also clears everything kept in memory.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.href = "/login";
 }
 

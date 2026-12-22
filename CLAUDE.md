@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Stack notes
 
-- **Next.js 16.2 + React 19.2 + Tailwind v4** — this is NOT the Next.js in your training data. Before using routing, caching, server actions, `next/*` imports, or config, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices.
+- **Next.js 16.5 + React 19.2 + Tailwind v4** — this is NOT the Next.js in your training data. Before using routing, caching, server actions, `next/*` imports, or config, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices.
 - Tailwind v4 uses CSS-first config via `@theme` / `@import "tailwindcss"` in `src/app/globals.css` — there is no `tailwind.config.*`. Design tokens are oklch CSS variables consumed through `--color-*` / `var(--…)`.
 - ESLint v9 flat config (`eslint.config.mjs`); run `npm run lint` (the script is bare `eslint`, no args).
 
@@ -19,7 +19,7 @@ npm run start    # run the built app
 npm run lint     # eslint (flat config)
 ```
 
-No test runner is configured.
+No test runner is configured. GitHub Actions (`.github/workflows/check.yml`) runs lint and build on every push.
 
 ## Architecture
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,8 +8,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import {
   AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   Loader2,
   Pencil,
@@ -18,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { Pagination, usePageOf } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -100,7 +99,6 @@ export default function LegalDocumentsPage() {
 
   const [typeFilter, setTypeFilter] = useState<string>(TYPE_ALL);
   const [statusFilter, setStatusFilter] = useState<string>(STATUS_ALL);
-  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [dialog, setDialog] = useState<DialogMode | null>(null);
   const [deleting, setDeleting] = useState<LegalDocument | null>(null);
@@ -110,9 +108,7 @@ export default function LegalDocumentsPage() {
   const isActiveParam =
     statusFilter === STATUS_ALL ? undefined : statusFilter === "active";
 
-  useEffect(() => {
-    setPage(1);
-  }, [typeParam, isActiveParam, pageSize]);
+  const [page, setPage] = usePageOf(typeParam, isActiveParam, pageSize);
 
   const activeQ = useQuery({
     queryKey: ["legal-active"],
@@ -405,6 +401,7 @@ export default function LegalDocumentsPage() {
 
           {items.length > 0 && (
             <Pagination
+              className="mt-4"
               page={meta?.page ?? page}
               totalPages={totalPages}
               total={total}
@@ -782,126 +779,3 @@ function DocFormDialog({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Pagination
-// ---------------------------------------------------------------------------
-
-const PAGE_SIZE_OPTIONS = [6, 12, 24, 48, 96];
-
-function Pagination({
-  page,
-  totalPages,
-  total,
-  limit,
-  onChange,
-  pageSize,
-  onPageSizeChange,
-  isFetching,
-}: {
-  page: number;
-  totalPages: number;
-  total: number;
-  limit: number;
-  onChange: (p: number) => void;
-  pageSize?: number;
-  onPageSizeChange?: (n: number) => void;
-  isFetching?: boolean;
-}) {
-  const { t } = useT();
-  if (total <= 0) return null;
-
-  const safeTotalPages = Math.max(totalPages, 1);
-  const start = (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const pages = buildPageRange(page, safeTotalPages);
-
-  return (
-    <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-4 sm:flex-row">
-      <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-        <span>
-          {start}–{end} / {total}
-          {isFetching && (
-            <Loader2 className="ml-2 inline h-3 w-3 animate-spin" />
-          )}
-        </span>
-        {onPageSizeChange && (
-          <div className="flex items-center gap-1.5">
-            <span>{t("Sahifada")}:</span>
-            <Select
-              value={String(pageSize ?? limit)}
-              onValueChange={(v) => onPageSizeChange(Number(v))}
-            >
-              <SelectTrigger className="h-7 w-[72px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <SelectItem key={n} value={String(n)} className="text-xs">
-                    {n}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-      </div>
-      <div className="flex items-center gap-1">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => onChange(page - 1)}
-          disabled={page <= 1}
-          aria-label={t("Oldingi")}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        {pages.map((p, i) =>
-          p === "..." ? (
-            <span
-              key={`gap-${i}`}
-              className="px-2 text-xs text-[var(--muted-foreground)]"
-            >
-              …
-            </span>
-          ) : (
-            <Button
-              key={p}
-              variant={p === page ? "default" : "outline"}
-              size="sm"
-              className="min-w-9"
-              onClick={() => onChange(p)}
-            >
-              {p}
-            </Button>
-          )
-        )}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => onChange(page + 1)}
-          disabled={page >= safeTotalPages}
-          aria-label={t("Keyingi")}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function buildPageRange(current: number, total: number): (number | "...")[] {
-  const pages: (number | "...")[] = [];
-  const window = 1;
-  for (let i = 1; i <= total; i++) {
-    if (
-      i === 1 ||
-      i === total ||
-      (i >= current - window && i <= current + window)
-    ) {
-      pages.push(i);
-    } else if (pages[pages.length - 1] !== "...") {
-      pages.push("...");
-    }
-  }
-  return pages;
-}

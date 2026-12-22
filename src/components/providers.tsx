@@ -20,6 +20,7 @@ function ThemeSync() {
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => makeQueryClient());
   const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- known only in the browser, after the first render
   useEffect(() => setMounted(true), []);
 
   return (

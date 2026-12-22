@@ -52,7 +52,7 @@ import { ageCategoriesApi } from "@/features/age-categories/age-categories.api";
 import type { Drill, DrillMediaType } from "@/lib/api-types";
 import { apiErrorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
-import { useBiLang, useT } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 
 const PAGE_SIZE = 12;
 const PAGE_SIZE_OPTIONS = [6, 12, 24, 48, 96];
@@ -60,7 +60,6 @@ const ALL = "all";
 
 export default function DrillsPage() {
   const { t } = useT();
-  const bi = useBiLang();
   const qc = useQueryClient();
 
   const [search, setSearch] = useState("");

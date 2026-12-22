@@ -92,6 +92,7 @@ export function GoogleSignInButton({
 
   useEffect(() => {
     if (!clientId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- shown only on a build without the key
       setErr("NEXT_PUBLIC_GOOGLE_CLIENT_ID .env faylda sozlanmagan");
       return;
     }
@@ -131,7 +132,6 @@ export function GoogleSignInButton({
       cancelled = true;
     };
     // Init exactly once per mount — keep deps minimal.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
 
   if (err) {

@@ -138,7 +138,7 @@ function LocField({
     <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
       <div className="space-y-1">
         <Label>{label} (UZ)</Label>
-        <C value={value.uz} onChange={(e: any) => onChange({ ...value, uz: e.target.value })} />
+        <C value={value.uz} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => onChange({ ...value, uz: e.target.value })} />
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between">
@@ -148,7 +148,7 @@ function LocField({
             onTranslated={(ruText) => onChange({ ...value, ru: ruText })}
           />
         </div>
-        <C value={value.ru} onChange={(e: any) => onChange({ ...value, ru: e.target.value })} />
+        <C value={value.ru} onChange={(e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => onChange({ ...value, ru: e.target.value })} />
       </div>
     </div>
   );

@@ -343,7 +343,7 @@ export default function AnalyticsPage() {
                         <TableCell>
                           {l.categoryTitleUz ? (
                             <Badge variant="outline">
-                              {bi.primary(l.categoryTitleUz, (l as any).categoryTitleRu ?? l.categoryTitleUz)}
+                              {bi.primary(l.categoryTitleUz, l.categoryTitleRu ?? l.categoryTitleUz)}
                             </Badge>
                           ) : (
                             <span className="text-xs text-[var(--muted-foreground)]">

@@ -360,6 +360,7 @@ export type TopLesson = {
   titleUz: string;
   titleRu: string;
   categoryTitleUz?: string;
+  categoryTitleRu?: string;
   progressCount: number;
   completedCount: number;
 };

@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   ArrowDown,
   ArrowUp,
-  Eye,
   FileText,
   Film,
   Heading1,
@@ -29,7 +28,6 @@ import {
   Smartphone,
   Trash2,
   Upload,
-  X as XIcon,
 } from "lucide-react";
 
 import { PfMark } from "@/components/pf-mark";

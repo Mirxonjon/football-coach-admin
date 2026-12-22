@@ -10,8 +10,6 @@ import {
   Archive,
   ArchiveRestore,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   FileText,
   ImagePlus,
@@ -26,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 
+import { Pagination, usePageOf } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,7 +103,6 @@ export default function BooksPage() {
   const [editTarget, setEditTarget] = useState<Book | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Book | null>(null);
   const [viewTarget, setViewTarget] = useState<Book | null>(null);
-  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
 
   useEffect(() => {
@@ -116,11 +114,7 @@ export default function BooksPage() {
   const categoryType =
     typeFilter === TYPE_ALL ? undefined : (typeFilter as BookCategoryType);
 
-  // Reset to first page whenever any filter or page size changes (otherwise
-  // user lands on an out-of-range page after narrowing results).
-  useEffect(() => {
-    setPage(1);
-  }, [filterId, categoryType, debouncedSearch, pageSize]);
+  const [page, setPage] = usePageOf(filterId, categoryType, debouncedSearch, pageSize);
 
   const categoriesQ = useQuery({
     queryKey: ["book-categories"],
@@ -171,6 +165,7 @@ export default function BooksPage() {
     if (books.length === 0) return;
     let cancelled = false;
     // Mark all visible rows as loading.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the rows load together with the request below
     setEmbedStatus((prev) => {
       const next = { ...prev };
       for (const b of books) if (!(b.id in next)) next[b.id] = null;
@@ -256,7 +251,6 @@ export default function BooksPage() {
     for (let i = 0; i < books.length; i++) {
       const b = books[i];
       // Strict sequential — Gemini free tier ~15 RPM, parallel would 429.
-      // eslint-disable-next-line no-await-in-loop
       const okOne = await reembedBook(b.id);
       if (okOne) success++;
       else failed++;
@@ -1702,128 +1696,3 @@ function UploadField({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Pagination
-// ---------------------------------------------------------------------------
-
-const PAGE_SIZE_OPTIONS = [6, 12, 24, 48, 96];
-
-function Pagination({
-  page,
-  totalPages,
-  total,
-  limit,
-  onChange,
-  pageSize,
-  onPageSizeChange,
-  isFetching,
-}: {
-  page: number;
-  totalPages: number;
-  total: number;
-  limit: number;
-  onChange: (p: number) => void;
-  pageSize?: number;
-  onPageSizeChange?: (n: number) => void;
-  isFetching?: boolean;
-}) {
-  const { t } = useT();
-  if (total <= 0) return null;
-
-  const safeTotalPages = Math.max(totalPages, 1);
-  const start = (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-  const pageNumbers = buildPageRange(page, safeTotalPages);
-
-  return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-4 sm:flex-row">
-      <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-        <span>
-          {start}–{end} / {total}
-          {isFetching && (
-            <Loader2 className="ml-2 inline h-3 w-3 animate-spin" />
-          )}
-        </span>
-        {onPageSizeChange && (
-          <div className="flex items-center gap-1.5">
-            <span>{t("Sahifada")}:</span>
-            <Select
-              value={String(pageSize ?? limit)}
-              onValueChange={(v) => onPageSizeChange(Number(v))}
-            >
-              <SelectTrigger className="h-7 w-[72px] text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <SelectItem key={n} value={String(n)} className="text-xs">
-                    {n}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-      </div>
-      <div className="flex items-center gap-1">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => onChange(page - 1)}
-          disabled={page <= 1}
-          aria-label={t("Oldingi")}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        {pageNumbers.map((p, i) =>
-          p === "..." ? (
-            <span
-              key={`gap-${i}`}
-              className="px-2 text-xs text-[var(--muted-foreground)]"
-            >
-              …
-            </span>
-          ) : (
-            <Button
-              key={p}
-              variant={p === page ? "default" : "outline"}
-              size="sm"
-              className="min-w-9"
-              onClick={() => onChange(p)}
-            >
-              {p}
-            </Button>
-          )
-        )}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => onChange(page + 1)}
-          disabled={page >= safeTotalPages}
-          aria-label={t("Keyingi")}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function buildPageRange(current: number, total: number): (number | "...")[] {
-  const pages: (number | "...")[] = [];
-  const window = 1; // pages around current
-  const add = (p: number | "...") => pages.push(p);
-
-  for (let i = 1; i <= total; i++) {
-    if (
-      i === 1 ||
-      i === total ||
-      (i >= current - window && i <= current + window)
-    ) {
-      add(i);
-    } else if (pages[pages.length - 1] !== "...") {
-      add("...");
-    }
-  }
-  return pages;
-}
