@@ -233,7 +233,7 @@ export default function BooksPage() {
 
   const handleReembed = async (bookId: number) => {
     const ok = window.confirm(
-      "Bu kitobni qaytadan embedding qilish? ~30-90 sek oladi. Eski chunklar o'chiriladi."
+      "Bu kitobni qaytadan embedding qilish? Katta kitobda bir necha daqiqa olishi mumkin, sahifani yopmang. Eski chunklar o'chiriladi."
     );
     if (!ok) return;
     await reembedBook(bookId);
@@ -242,7 +242,7 @@ export default function BooksPage() {
   const handleBulkReembed = async () => {
     if (books.length === 0) return;
     const ok = window.confirm(
-      `Hozirgi sahifadagi ${books.length} ta kitobni navbat bilan embedding qilish? Har biri ~60 sek davom etishi mumkin.`
+      `Hozirgi sahifadagi ${books.length} ta kitobni navbat bilan embedding qilish? Har biri bir necha daqiqa olishi mumkin, sahifani yopmang.`
     );
     if (!ok) return;
     setBulkProgress({ done: 0, total: books.length });

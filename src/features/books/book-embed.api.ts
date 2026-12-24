@@ -27,9 +27,9 @@ export type BookEmbedDeleteResult = {
   deleted: number;
 };
 
-// Embedding generation can take 30–90s for a 200-page book — well above the
-// global axios default. Bumped only for the reembed call itself.
-const REEMBED_TIMEOUT_MS = 120_000;
+// A 170-page book took 2 minutes, so large ones need much more than the global
+// axios default. Same limit as nginx has for this route.
+const REEMBED_TIMEOUT_MS = 600_000;
 
 export const bookEmbedApi = {
   reembed: async (bookId: number): Promise<BookReembedResult> => {
