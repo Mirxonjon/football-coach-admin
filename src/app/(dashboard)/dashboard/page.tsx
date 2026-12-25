@@ -4,7 +4,7 @@ import {
   Users,
   CreditCard,
   Wallet,
-  GraduationCap,
+  ClipboardList,
   Sparkles,
   BookOpen,
   TrendingUp,
@@ -118,9 +118,9 @@ export default function DashboardPage() {
     queryKey: ["stats", "users-growth"],
     queryFn: () => statsApi.usersGrowth(),
   });
-  const topLessons = useQuery({
-    queryKey: ["stats", "top-lessons"],
-    queryFn: () => statsApi.topLessons(5),
+  const topBooks = useQuery({
+    queryKey: ["stats", "top-books"],
+    queryFn: () => statsApi.topBooks(5),
   });
   const plans = useQuery({
     queryKey: ["stats", "subs-by-plan"],
@@ -152,7 +152,7 @@ export default function DashboardPage() {
           icon={CreditCard}
           label={t("Faol obunalar")}
           value={formatNumber(o?.subscriptions.active ?? 0)}
-          hint={`${t("Jami:")} ${formatNumber(o?.subscriptions.totalEver ?? 0)}`}
+          hint={`${t("Bepul sinov:")} ${formatNumber(o?.subscriptions.activeTrials ?? 0)} · ${t("Jami:")} ${formatNumber(o?.subscriptions.totalEver ?? 0)}`}
           loading={overview.isLoading}
           accent="oklch(0.62 0.19 250)"
         />
@@ -166,9 +166,9 @@ export default function DashboardPage() {
         />
         <KpiCard
           icon={Activity}
-          label={t("Dars progressi")}
-          value={formatNumber(o?.engagement.totalLessonProgress ?? 0)}
-          hint={`${t("Yakunlangan")}: ${formatNumber(o?.engagement.completedLessons ?? 0)}`}
+          label={t("Mashqlar")}
+          value={formatNumber(o?.content.drills ?? 0)}
+          hint={t("saytda ko'rinadi")}
           loading={overview.isLoading}
           accent="var(--warning)"
         />
@@ -177,15 +177,17 @@ export default function DashboardPage() {
       {/* Content stats row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         <KpiCard
-          icon={GraduationCap}
-          label={t("Darslar")}
-          value={formatNumber(o?.content.lessons ?? 0)}
+          icon={ClipboardList}
+          label={t("Tayyor rejalar")}
+          value={formatNumber(o?.content.planTemplates ?? 0)}
+          hint={t("saytda ko'rinadi")}
           loading={overview.isLoading}
         />
         <KpiCard
           icon={BookOpen}
           label={t("Kitoblar")}
           value={formatNumber(o?.content.books ?? 0)}
+          hint={`${t("Arxivda:")} ${formatNumber(o?.content.booksArchived ?? 0)}`}
           loading={overview.isLoading}
         />
         <KpiCard
@@ -280,39 +282,34 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCard title={t("Eng faol darslar")} icon={GraduationCap}>
-          {topLessons.isLoading ? (
+        <SectionCard title={t("Eng ko'p olingan kitoblar")} icon={BookOpen}>
+          {topBooks.isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-10 w-full" />
               ))}
             </div>
-          ) : topLessons.data?.length ? (
+          ) : topBooks.data?.length ? (
             <ul className="flex flex-col">
-              {topLessons.data.map((l, i) => (
+              {topBooks.data.map((b, i) => (
                 <li
-                  key={l.lessonId}
-                  className="flex items-center justify-between border-b border-[var(--border)] py-2.5 last:border-0"
+                  key={b.bookId}
+                  className="flex items-center justify-between gap-3 border-b border-[var(--border)] py-2.5 last:border-0"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary)]/10 text-xs font-medium text-[var(--primary)]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/10 text-xs font-medium text-[var(--primary)]">
                       {i + 1}
                     </span>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium">
-                        {bi.primary(l.titleUz, l.titleRu)}
-                      </span>
-                      <span className="text-xs text-[var(--muted-foreground)]">
-                        {l.categoryTitleUz}
-                      </span>
-                    </div>
+                    <span className="text-sm font-medium">
+                      {bi.primary(b.titleUz, b.titleRu)}
+                    </span>
                   </div>
-                  <div className="text-right text-xs">
+                  <div className="shrink-0 text-right text-xs">
                     <p className="font-medium">
-                      {formatNumber(l.progressCount)} {t("progress")}
+                      {t("Olganlar:")} {formatNumber(b.purchaseCount)}
                     </p>
                     <p className="text-[var(--muted-foreground)]">
-                      {formatNumber(l.completedCount)} {t("yakunlangan")}
+                      {t("Sotilgan:")} {formatNumber(b.salesCount)}
                     </p>
                   </div>
                 </li>
@@ -320,7 +317,7 @@ export default function DashboardPage() {
             </ul>
           ) : (
             <p className="py-8 text-center text-sm text-[var(--muted-foreground)]">
-              {t("Hozircha darslar ustida faoliyat yo'q")}
+              {t("Kitoblar bo'yicha malumot yo'q")}
             </p>
           )}
         </SectionCard>

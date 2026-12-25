@@ -327,7 +327,7 @@ export type Notification = {
 
 export type StatsOverview = {
   users: { total: number; active: number; newLast7d: number; newLast30d: number };
-  subscriptions: { active: number; expired: number; totalEver: number };
+  subscriptions: { active: number; activeTrials: number; expired: number; totalEver: number };
   revenue: {
     totalSuccess: number;
     last7d: number;
@@ -337,6 +337,9 @@ export type StatsOverview = {
   content: {
     lessons: number;
     books: number;
+    booksArchived: number;
+    drills: number;
+    planTemplates: number;
     trainingCategories: number;
     ageCategories: number;
   };
@@ -369,7 +372,10 @@ export type TopBook = {
   bookId: number;
   titleUz: string;
   titleRu: string;
+  /** everyone who has the book, free ones too */
   purchaseCount: number;
+  /** paid ones only */
+  salesCount: number;
 };
 
 export type SubscriptionByPlan = {

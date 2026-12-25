@@ -19,7 +19,6 @@ import {
 import {
   Wallet,
   Users,
-  GraduationCap,
   BookOpen,
   Bell,
   CreditCard,
@@ -158,11 +157,6 @@ export default function AnalyticsPage() {
     ],
   });
 
-  const topLessonsQ = useQuery({
-    queryKey: ["analytics", "top-lessons", 20],
-    queryFn: () => statsApi.topLessons(20),
-  });
-
   const topBooksQ = useQuery({
     queryKey: ["analytics", "top-books", 20],
     queryFn: () => statsApi.topBooks(20),
@@ -294,94 +288,7 @@ export default function AnalyticsPage() {
       <UsersGrowthSection points={usersQ.data} loading={usersQ.isLoading} />
 
       {/* Top tables */}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <GraduationCap className="h-4 w-4 text-[var(--primary)]" />
-              {t("Top darslar (20 ta)")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {topLessonsQ.isLoading ? (
-              <div className="space-y-2">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <Skeleton key={i} className="h-10 w-full" />
-                ))}
-              </div>
-            ) : topLessonsQ.data?.length ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10">#</TableHead>
-                    <TableHead>{t("Dars")}</TableHead>
-                    <TableHead>{t("Kategoriya")}</TableHead>
-                    <TableHead className="w-56">{t("Yakunlanganlik")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {topLessonsQ.data.map((l, i) => {
-                    const pct =
-                      l.progressCount > 0
-                        ? Math.round(
-                            (l.completedCount / l.progressCount) * 100
-                          )
-                        : 0;
-                    return (
-                      <TableRow key={l.lessonId}>
-                        <TableCell className="text-xs text-[var(--muted-foreground)]">
-                          {i + 1}
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-sm font-medium">
-                            {bi.primary(l.titleUz, l.titleRu)}
-                          </p>
-                          <p className="text-xs text-[var(--muted-foreground)]">
-                            {bi.secondary(l.titleUz, l.titleRu)}
-                          </p>
-                        </TableCell>
-                        <TableCell>
-                          {l.categoryTitleUz ? (
-                            <Badge variant="outline">
-                              {bi.primary(l.categoryTitleUz, l.categoryTitleRu ?? l.categoryTitleUz)}
-                            </Badge>
-                          ) : (
-                            <span className="text-xs text-[var(--muted-foreground)]">
-                              —
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center justify-between text-xs">
-                              <span>
-                                {formatNumber(l.completedCount)} /{" "}
-                                {formatNumber(l.progressCount)}
-                              </span>
-                              <span className="font-medium">{pct}%</span>
-                            </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-                              <div
-                                className="h-full rounded-full bg-[var(--primary)]"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            ) : (
-              <EmptyState
-                icon={GraduationCap}
-                title={t("Darslar bo'yicha malumot yo'q")}
-              />
-            )}
-          </CardContent>
-        </Card>
-
+      <div className="grid gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -727,7 +634,7 @@ function UsersGrowthSection({
 function TopBooksList({
   data,
 }: {
-  data: { bookId: number; titleUz: string; titleRu: string; purchaseCount: number }[];
+  data: { bookId: number; titleUz: string; titleRu: string; purchaseCount: number; salesCount: number }[];
 }) {
   const { t } = useT();
   const bi = useBiLang();
@@ -738,7 +645,8 @@ function TopBooksList({
         <TableRow>
           <TableHead className="w-10">#</TableHead>
           <TableHead>{t("Kitob")}</TableHead>
-          <TableHead className="w-64">{t("Sotuvlar")}</TableHead>
+          <TableHead className="w-64">{t("Olganlar")}</TableHead>
+          <TableHead className="w-24 text-right">{t("Sotilgan")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -769,6 +677,9 @@ function TopBooksList({
                     {formatNumber(b.purchaseCount)}
                   </span>
                 </div>
+              </TableCell>
+              <TableCell className="text-right text-xs font-medium">
+                {formatNumber(b.salesCount)}
               </TableCell>
             </TableRow>
           );
